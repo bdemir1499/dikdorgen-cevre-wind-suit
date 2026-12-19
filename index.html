@@ -59,24 +59,26 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;backgrou
 .skip-btn{pointer-events:auto;background:rgba(255,255,255,.94);color:var(--purple-dark);border:2px solid var(--purple);border-radius:16px;padding:2px 10px;font-size:clamp(10.8px,1.05vw,13.8px);font-weight:900;cursor:pointer;display:none}
 .skip-btn.show{display:inline-flex;align-items:center;gap:4px}
 
-/* AÇILIŞ EKRANI (BUZLU CAM - ARKADAKİ GERÇEKÇİ ALP MANZARASINI SERGİLER) */
-#menu-overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:52px 12px 14px;z-index:35;background:radial-gradient(circle at center,rgba(12,20,38,.03),rgba(10,16,30,.26))}
-.menu-card{width:100%;max-width:940px;background:rgba(15,23,42,.56);border:2.2px solid rgba(255,255,255,.42);border-radius:24px;padding:clamp(11px,1.8vh,22px) clamp(12px,2vw,26px);box-shadow:0 20px 55px rgba(0,0,0,.42);backdrop-filter:blur(10px);display:flex;flex-direction:column;align-items:center;gap:clamp(7px,1.3vh,13px);text-align:center}
-.menu-badge{background:linear-gradient(90deg,var(--purple),var(--blue));color:#fff;font-size:clamp(11.5px,min(1.2vw,1.8vh),15px);font-weight:900;padding:4px 15px;border-radius:16px}
-.menu-title{font-size:clamp(21px,min(2.8vw,3.9vh),35px);font-weight:900;color:#fff;line-height:1.15;text-shadow:0 3px 12px rgba(0,0,0,.45)}
-.menu-sub{font-size:clamp(12.8px,min(1.25vw,1.85vh),16.5px);font-weight:600;color:#f8fafc;max-width:790px;line-height:1.35;text-shadow:0 1px 6px rgba(0,0,0,.4)}
-.menu-cam-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;background:rgba(12,20,38,.52);border:1.5px solid rgba(196,181,253,.45);border-radius:14px;padding:5px 11px}
-.menu-cam-lbl{font-size:clamp(12px,1.15vw,14.5px);font-weight:900;color:#fde047}
-.menu-grid{width:100%;display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(8px,1.2vh,13px)}
-.cat-btn{border:2px solid rgba(255,255,255,.44);border-radius:17px;padding:clamp(10px,1.6vh,17px) clamp(10px,1.4vw,16px);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;text-align:center;transition:transform .14s,filter .14s}
+/* AÇILIŞ EKRANI (6 BUTON - KAYDIRMASIZ TEK EKRAN) */
+#menu-overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:50px 12px 12px;z-index:35;background:radial-gradient(circle at center,rgba(12,20,38,.03),rgba(10,16,30,.28))}
+.menu-card{width:100%;max-width:1120px;background:rgba(15,23,42,.58);border:2.2px solid rgba(255,255,255,.42);border-radius:24px;padding:clamp(10px,1.6vh,20px) clamp(12px,1.8vw,24px);box-shadow:0 20px 55px rgba(0,0,0,.42);backdrop-filter:blur(10px);display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.15vh,12px);text-align:center}
+.menu-badge{background:linear-gradient(90deg,var(--purple),var(--blue));color:#fff;font-size:clamp(11px,min(1.15vw,1.72vh),14.5px);font-weight:900;padding:4px 14px;border-radius:16px}
+.menu-title{font-size:clamp(20px,min(2.6vw,3.6vh),33px);font-weight:900;color:#fff;line-height:1.12;text-shadow:0 3px 12px rgba(0,0,0,.45)}
+.menu-sub{font-size:clamp(12px,min(1.18vw,1.72vh),15.5px);font-weight:600;color:#f8fafc;max-width:840px;line-height:1.32;text-shadow:0 1px 6px rgba(0,0,0,.4)}
+.menu-cam-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;background:rgba(12,20,38,.52);border:1.5px solid rgba(196,181,253,.45);border-radius:14px;padding:4px 10px}
+.menu-cam-lbl{font-size:clamp(11.5px,1.1vw,14px);font-weight:900;color:#fde047}
+.menu-grid{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,1.15vh,13px)}
+.cat-btn{border:2px solid rgba(255,255,255,.45);border-radius:16px;padding:clamp(9px,1.45vh,16px) clamp(8px,1.1vw,14px);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;text-align:center;transition:transform .14s,filter .14s}
 .cat-btn:hover{transform:translateY(-3px);filter:brightness(1.08)}.cat-btn:active{transform:translateY(2px)}
-.cat-btn.c1{background:linear-gradient(135deg,rgba(147,51,234,.9),rgba(109,40,217,.9));box-shadow:0 5px 18px rgba(91,33,182,.42)}
-.cat-btn.c2{background:linear-gradient(135deg,rgba(0,180,240,.9),rgba(0,119,182,.9));box-shadow:0 5px 18px rgba(0,119,182,.42)}
-.cat-btn.c3{background:linear-gradient(135deg,rgba(16,196,118,.9),rgba(0,133,77,.9));box-shadow:0 5px 18px rgba(0,133,77,.42)}
-.cat-btn.c4{background:linear-gradient(135deg,rgba(244,63,94,.9),rgba(190,18,60,.9));box-shadow:0 5px 18px rgba(184,20,40,.42)}
-.cat-emo{font-size:clamp(22px,2.8vh,30px);line-height:1}
-.cat-name{font-size:clamp(14px,min(1.42vw,2.1vh),19.5px);font-weight:900;line-height:1.2}
-.cat-meta{font-size:clamp(11px,min(1.06vw,1.6vh),14px);font-weight:800;background:rgba(15,23,42,.34);padding:2px 11px;border-radius:11px}
+.cat-btn.c1{background:linear-gradient(135deg,rgba(147,51,234,.92),rgba(109,40,217,.92));box-shadow:0 5px 18px rgba(91,33,182,.42)}
+.cat-btn.c2{background:linear-gradient(135deg,rgba(0,180,240,.92),rgba(0,119,182,.92));box-shadow:0 5px 18px rgba(0,119,182,.42)}
+.cat-btn.c3{background:linear-gradient(135deg,rgba(16,196,118,.92),rgba(0,133,77,.92));box-shadow:0 5px 18px rgba(0,133,77,.42)}
+.cat-btn.c4{background:linear-gradient(135deg,rgba(244,63,94,.92),rgba(190,18,60,.92));box-shadow:0 5px 18px rgba(184,20,40,.42)}
+.cat-btn.c5{background:linear-gradient(135deg,rgba(245,183,0,.95),rgba(217,119,6,.95));box-shadow:0 5px 18px rgba(180,83,9,.42)}
+.cat-btn.c6{background:linear-gradient(135deg,rgba(99,102,241,.92),rgba(147,51,234,.92));box-shadow:0 5px 18px rgba(67,56,202,.42)}
+.cat-emo{font-size:clamp(20px,2.6vh,28px);line-height:1}
+.cat-name{font-size:clamp(12.5px,min(1.22vw,1.88vh),17.5px);font-weight:900;line-height:1.2;text-shadow:0 1px 4px rgba(0,0,0,.3)}
+.cat-meta{font-size:clamp(10.5px,min(1vw,1.48vh),13px);font-weight:800;background:rgba(15,23,42,.34);padding:2px 9px;border-radius:10px;white-space:nowrap}
 
 /* ALT BUZLU CAM SORU PANELİ */
 #quiz-layer{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 10px 42px;z-index:32;pointer-events:none}
@@ -138,6 +140,7 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;backgrou
 @keyframes pulse{0%{transform:scale(1)}100%{transform:scale(1.05)}}
 
 @media(max-width:920px){
+  .menu-grid{grid-template-columns:repeat(2,1fr);gap:7px}
   .quiz-body{grid-template-columns:156px 1fr}
   .opts-grid{grid-template-columns:repeat(2,1fr);gap:6px}
   .opt-btn{min-height:46px;padding:5px 7px}
@@ -150,7 +153,13 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;backgrou
   .hud-btn{height:28px;padding:0 6px;font-size:11px}
   .hud-chip{padding:2px 6px;font-size:11px}
   .cam-seg{padding:2px 5px;font-size:10.5px}
-  .menu-grid{grid-template-columns:1fr}
+  #menu-overlay{padding:76px 8px 10px}
+  .menu-card{padding:9px 9px;gap:6px;border-radius:18px}
+  .menu-sub{display:none}
+  .cat-btn{padding:8px 6px;gap:3px;border-radius:13px}
+  .cat-emo{font-size:19px}
+  .cat-name{font-size:11.8px;line-height:1.16}
+  .cat-meta{font-size:9.8px;padding:2px 6px}
   #quiz-layer{padding:0 8px 40px}
   .quiz-body{grid-template-columns:1fr;gap:5px}
   .rect-preview{height:70px}
@@ -192,12 +201,12 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;backgrou
   </div>
 </div>
 
-<!-- AÇILIŞ EKRANI -->
+<!-- AÇILIŞ EKRANI (6 BÖLÜM BUTONU) -->
 <div id="menu-overlay">
   <div class="menu-card">
     <div class="menu-badge">🪂 3D WINGSUIT • GERÇEKÇİ ALP VADİSİ</div>
     <div class="menu-title">Dikdörtgenin Çevresi ve Alanı</div>
-    <div class="menu-sub">Pırıl pırıl güneşli zirveden bulutların üstünden atla! Dev taş kemerler, çam ormanları, şelaleler, mağaralar, akrobatik burgular ve gün dönümü eşliğinde hedefe iniş yap!</div>
+    <div class="menu-sub">Pırıl pırıl güneşli zirveden bulutların üstünden atla! Dev taş kemerler, çam ormanları, şelaleler, mağaralar, akrobatik burgular ve gün dönümü eşliğinde 6 farklı bölümün kendi hedefine iniş yap!</div>
     <div class="menu-cam-row">
       <span class="menu-cam-lbl">📷 Kamera Görünümü:</span>
       <div class="cam-switch">
@@ -209,22 +218,32 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;backgrou
       <button class="cat-btn c1" onclick="startGame(0)">
         <span class="cat-emo">📐</span>
         <span class="cat-name">Kenarları Verilen Dikdörtgenin Çevresi</span>
-        <span class="cat-meta">10 Soru • 🏕️ Hedef: Alp Zirve Kampı</span>
+        <span class="cat-meta">10 Soru • 🏕️ Alp Zirve Kampı</span>
       </button>
       <button class="cat-btn c2" onclick="startGame(1)">
         <span class="cat-emo">📏</span>
         <span class="cat-name">Çevresi ve Bir Kenarı Verilen Dikdörtgenin İstenen Kenarı</span>
-        <span class="cat-meta">10 Soru • 🏰 Hedef: Alp Gözlem Kalesi</span>
+        <span class="cat-meta">10 Soru • 🏰 Alp Gözlem Kalesi</span>
       </button>
       <button class="cat-btn c3" onclick="startGame(2)">
         <span class="cat-emo">🟩</span>
         <span class="cat-name">Kenarları Verilen Dikdörtgenin Alanı</span>
-        <span class="cat-meta">10 Soru • 🏝️ Hedef: Turkuaz Göl İskelesi</span>
+        <span class="cat-meta">10 Soru • 🏝️ Turkuaz Göl İskelesi</span>
       </button>
       <button class="cat-btn c4" onclick="startGame(3)">
+        <span class="cat-emo">🔎</span>
+        <span class="cat-name">Alanı ve Bir Kenarı Verilen Dikdörtgenin İstenen Kenarı</span>
+        <span class="cat-meta">10 Soru • 🗼 Buzul Seyir Kulesi</span>
+      </button>
+      <button class="cat-btn c5" onclick="startGame(4)">
+        <span class="cat-emo">⚡</span>
+        <span class="cat-name">Çevresi ve Bir Kenarı Verilen Dikdörtgenin Alanı</span>
+        <span class="cat-meta">10 Soru • 🚡 Zirve Teleferik Üssü</span>
+      </button>
+      <button class="cat-btn c6" onclick="startGame(5)">
         <span class="cat-emo">🔥</span>
         <span class="cat-name">Alanı ve Bir Kenarı Verilen Dikdörtgenin Çevresi</span>
-        <span class="cat-meta">10 Soru • 🏟️ Hedef: Şampiyonlar Zirve Arenası</span>
+        <span class="cat-meta">10 Soru • 🏟️ Şampiyonlar Arenası</span>
       </button>
     </div>
   </div>
@@ -287,22 +306,27 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const sCurve=t=>0.5-0.5*Math.cos(Math.PI*clamp(t,0,1));
 const smStep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
 
-/* ==================== 4 BÖLÜMÜN ÖZEL VARIŞ NOKTALARI ==================== */
+/* ==================== 6 BÖLÜMÜN ÖZEL VARIŞ NOKTALARI ==================== */
 const DESTINATIONS=[
   {emo:'🏕️',name:'Alp Zirve Kampı',short:'🏕️ Zirve Kampı',desc:'Akrobatik uçuşun ardından paraşütünü açtın ve güneşli karlı dorukların eteğindeki Alp Zirve Kampı’na tam isabetle indin!'},
   {emo:'🏰',name:'Alp Gözlem Kalesi',short:'🏰 Gözlem Kalesi',desc:'Dev taş kemerleri, şelaleleri ve mağaraları aşıp tarihî Alp Gözlem Kalesi avlusuna güvenle kondun!'},
   {emo:'🏝️',name:'Turkuaz Göl İskelesi',short:'🏝️ Göl İskelesi',desc:'Şelalelerin döküldüğü zümrüt vadideki Turkuaz Göl İskelesi yüzer platformuna kusursuz iniş yaptın!'},
+  {emo:'🗼',name:'Buzul Seyir Kulesi',short:'🗼 Seyir Kulesi',desc:'Bulutları yarıp parlayan feneriyle seni bekleyen Buzul Seyir Kulesi terasına kusursuz iniş yaptın!'},
+  {emo:'🚡',name:'Zirve Teleferik Üssü',short:'🚡 Teleferik Üssü',desc:'Dağlar arasındaki dev kemerleri aşıp Zirve Teleferik Üssü iniş pistine tam isabetle kondun!'},
   {emo:'🏟️',name:'Şampiyonlar Zirve Arenası',short:'🏟️ Zirve Arenası',desc:'Zafer takının altından süzülüp ışıklarla aydınlatılmış Şampiyonlar Zirve Arenası’na şampiyon olarak indin!'}
 ];
 
-/* ==================== 4 KATEGORİ × 10 SORU BANKASI (İPUCUSUZ) ==================== */
+/* ==================== 6 KATEGORİ × 10 SORU = 60 SORU BANKASI (İPUCUSUZ) ==================== */
 const CAT_NAMES=[
   'Kenarları Verilen Dikdörtgenin Çevresi',
   'Çevresi ve Bir Kenarı Verilen Dikdörtgenin İstenen Kenarı',
   'Kenarları Verilen Dikdörtgenin Alanı',
+  'Alanı ve Bir Kenarı Verilen Dikdörtgenin İstenen Kenarı',
+  'Çevresi ve Bir Kenarı Verilen Dikdörtgenin Alanı',
   'Alanı ve Bir Kenarı Verilen Dikdörtgenin Çevresi'
 ];
 
+// 0: Kenarları Verilen Dikdörtgenin Çevresi
 const Q0=[
   [6,10,'cm',32,[16,24,60]],
   [5,12,'cm',34,[17,29,60]],
@@ -321,6 +345,7 @@ const Q0=[
   diag:{top:`${b} ${u}`,side:`${a} ${u}`,mid:`Ç = ?`,fill:false}
 }));
 
+// 1: Çevresi ve Bir Kenarı Verilen Dikdörtgenin İstenen Kenarı
 const Q1=[
   [28,6,'kısa','uzun','cm',8,[14,11,22]],
   [36,11,'uzun','kısa','cm',7,[14,18,25]],
@@ -339,6 +364,7 @@ const Q1=[
   diag:{top:gType==='uzun'?`${k} ${u}`:'? '+u,side:gType==='kısa'?`${k} ${u}`:'? '+u,mid:`Ç = ${p} ${u}`,fill:false}
 }));
 
+// 2: Kenarları Verilen Dikdörtgenin Alanı
 const Q2=[
   [4,9,'cm',36,[26,13,40]],
   [6,11,'cm',66,[34,17,60]],
@@ -357,7 +383,46 @@ const Q2=[
   diag:{top:`${b} ${u}`,side:`${a} ${u}`,mid:`Alan = ?`,fill:true}
 }));
 
+// 3: Alanı ve Bir Kenarı Verilen Dikdörtgenin İstenen Kenarı
 const Q3=[
+  [48,6,'kısa','uzun','cm',8,[12,16,42]],
+  [63,9,'uzun','kısa','cm',7,[6,14,54]],
+  [72,6,'kısa','uzun','m',12,[9,14,36]],
+  [80,10,'uzun','kısa','cm',8,[10,16,40]],
+  [96,8,'kısa','uzun','cm',12,[14,16,24]],
+  [105,15,'uzun','kısa','m',7,[5,9,12]],
+  [54,6,'kısa','uzun','cm',9,[8,12,27]],
+  [120,15,'uzun','kısa','cm',8,[6,10,12]],
+  [132,11,'kısa','uzun','m',12,[10,14,22]],
+  [144,16,'uzun','kısa','cm',9,[8,12,18]]
+].map(([ar,k,gType,aType,u,ans,wr])=>({
+  q:`Alanı ${ar} ${u}² ve ${gType} kenarı ${k} ${u} olan dikdörtgenin ${aType} kenarı kaç ${u}’dir?`,
+  ansText:`${ans} ${u}`,
+  opts:[{t:`${ans} ${u}`,ok:true},...wr.map(v=>({t:`${v} ${u}`,ok:false}))],
+  diag:{top:gType==='uzun'?`${k} ${u}`:'? '+u,side:gType==='kısa'?`${k} ${u}`:'? '+u,mid:`Alan = ${ar} ${u}²`,fill:true}
+}));
+
+// 4: Çevresi ve Bir Kenarı Verilen Dikdörtgenin Alanı
+const Q4=[
+  [24,4,'kısa','cm',32,[20,48,80]],
+  [30,9,'uzun','cm',54,[36,63,189]],
+  [34,7,'kısa','m',70,[49,84,119]],
+  [40,12,'uzun','cm',96,[64,120,144]],
+  [28,5,'kısa','cm',45,[35,50,70]],
+  [44,14,'uzun','m',112,[84,126,196]],
+  [36,7,'kısa','cm',77,[56,88,126]],
+  [50,15,'uzun','cm',150,[100,175,225]],
+  [46,9,'kısa','m',126,[99,135,162]],
+  [60,18,'uzun','cm',216,[144,180,240]]
+].map(([p,k,gType,u,ans,wr])=>({
+  q:`Çevresi ${p} ${u} ve ${gType} kenarı ${k} ${u} olan dikdörtgenin alanı kaç ${u}²’dir?`,
+  ansText:`${ans} ${u}²`,
+  opts:[{t:`${ans} ${u}²`,ok:true},...wr.map(v=>({t:`${v} ${u}²`,ok:false}))],
+  diag:{top:gType==='uzun'?`${k} ${u}`:'',side:gType==='kısa'?`${k} ${u}`:'',mid:`Ç = ${p} ${u} | A = ?`,fill:true}
+}));
+
+// 5: Alanı ve Bir Kenarı Verilen Dikdörtgenin Çevresi
+const Q5=[
   [32,4,'kısa','cm',24,[8,12,36]],
   [45,5,'kısa','cm',28,[9,14,50]],
   [60,12,'uzun','m',34,[17,24,48]],
@@ -375,7 +440,7 @@ const Q3=[
   diag:{top:gType==='uzun'?`${k} ${u}`:'',side:gType==='kısa'?`${k} ${u}`:'',mid:`A = ${ar} ${u}² | Ç = ?`,fill:true}
 }));
 
-const ALL_CATS=[Q0,Q1,Q2,Q3];
+const ALL_CATS=[Q0,Q1,Q2,Q3,Q4,Q5];
 
 function buildRectSVG(d){
   return `<svg viewBox="0 0 210 112">
@@ -531,7 +596,7 @@ function playSound(t){
   }catch(e){}
 }
 
-/* ==================== FOTOGERÇEKÇİ DOKULU 3D WEBGL MOTORU (REFERANS GÖRSEL STİLİ) ==================== */
+/* ==================== FOTOGERÇEKÇİ DOKULU 3D WEBGL MOTORU ==================== */
 const glCanvas=$('gl-canvas'),fxCanvas=$('fx-canvas'),fxCtx=fxCanvas.getContext('2d');
 let gl=null,skyProg=null,meshProg=null,treeProg=null,waterProg=null,cloudProg=null;
 let texRock=null,texGrass=null,texPine=null,texCloud=null,texWater=null;
@@ -562,7 +627,6 @@ const dot=(a,b)=>a.x*b.x+a.y*b.y+a.z*b.z;
 const cross=(a,b)=>({x:a.y*b.z-a.z*b.y,y:a.z*b.x-a.x*b.z,z:a.x*b.y-a.y*b.x});
 const norm=v=>{const l=Math.hypot(v.x,v.y,v.z)||1;return{x:v.x/l,y:v.y/l,z:v.z/l};};
 
-// GENİŞ, GÖRKEŞMLİ ALP VADİSİ ROTASI
 function pathPtZ(z){
   const x=Math.sin(z*0.016)*26.0+Math.cos(z*0.008)*14.0+Math.sin(z*0.035)*3.8;
   const dive=46.0*Math.exp(-z*0.013);
@@ -593,7 +657,6 @@ function getTerrainY(x,z){
   const squeeze=0.84+0.24*(0.5+0.5*Math.sin(z*0.018));
   const riverCut=(1-smStep(2.0,7.5,adx))*2.4*(1-basinOpen);
   const floorY=pc.y-17.5-riverCut;
-  // Basamaklı kaya terasları + görkemli yüksek Alp zirveleri!
   const wallRise=(smStep(14*squeeze,58*squeeze,adx)*44+smStep(46,180,adx)*118)*(1-basinOpen*0.78);
   const peaks=ridged2D(x*0.012,z*0.012)*(12+smStep(16,90,adx)*94)*(1-basinOpen*0.60);
   const terrace=Math.sin((wallRise+peaks)*0.16)*1.6*smStep(16,52,adx)*(1-basinOpen);
@@ -658,7 +721,7 @@ const ARCH_Z=[236,288,465,738,788,982];
 const BRIDGE_Z=[164,394,846];
 const inZone=(s,zs)=>zs.some(z=>s>=z.s0&&s<=z.s1);
 
-/* ==================== YÜKSEK ÇÖZÜNÜRLÜKLÜ PROSEDÜREL DOKU ÜRETİCİLERİ (0 HARİCİ DOSYA) ==================== */
+/* ==================== PROSEDÜREL DOKU ÜRETİCİLERİ ==================== */
 function uploadTex(canvas,wrapClamp=false){
   const tex=gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D,tex);
@@ -673,27 +736,20 @@ function uploadTex(canvas,wrapClamp=false){
   return tex;
 }
 
-// 1) GERÇEKÇİ GRANİT / KİREÇTAŞI ALP KAYASI DOKUSU (256x256 seamless)
 function createRockTexture(){
   const c=document.createElement('canvas');c.width=256;c.height=256;
   const g=c.getContext('2d');
   g.fillStyle='#807d76';g.fillRect(0,0,256,256);
-  // Katmanlı kaya şeritleri (strata)
   for(let y=0;y<256;y+=4){
     const v=Math.round(108+Math.sin(y*0.09)*22+Math.cos(y*0.23)*14);
-    g.fillStyle=`rgba(${v+5},${v+2},${v-4},0.48)`;
-    g.fillRect(0,y,256,5);
+    g.fillStyle=`rgba(${v+5},${v+2},${v-4},0.48)`;g.fillRect(0,y,256,5);
   }
-  // Doğal kırık kaya fasetleri (3x3 tile ile kusursuz kesintisiz!)
-  let sd=101;
-  const r=()=>{sd=(sd*16807)%2147483647;return(sd-1)/2147483646;};
+  let sd=101;const r=()=>{sd=(sd*16807)%2147483647;return(sd-1)/2147483646;};
   for(let i=0;i<240;i++){
     const bx=r()*256,by=r()*256,rw=10+r()*26,rh=6+r()*18,ang=(r()-0.5)*0.5;
-    const tone=Math.round(78+r()*92);
-    const warm=Math.round((r()-0.4)*14);
+    const tone=Math.round(78+r()*92),warm=Math.round((r()-0.4)*14);
     for(let ox=-256;ox<=256;ox+=256)for(let oy=-256;oy<=256;oy+=256){
-      const px=bx+ox,py=by+oy;
-      if(px<-40||px>296||py<-40||py>296)continue;
+      const px=bx+ox,py=by+oy;if(px<-40||px>296||py<-40||py>296)continue;
       g.save();g.translate(px,py);g.rotate(ang);
       g.fillStyle=`rgba(${tone+warm},${tone+Math.round(warm*0.6)},${tone-4},0.56)`;
       g.beginPath();g.moveTo(-rw/2,-rh/2);g.lineTo(rw/2,-rh*0.35);g.lineTo(rw*0.42,rh/2);g.lineTo(-rw*0.45,rh*0.4);g.closePath();g.fill();
@@ -701,82 +757,57 @@ function createRockTexture(){
       g.restore();
     }
   }
-  // Koyu taş çatlakları ve ince mineral taneleri
   for(let i=0;i<90;i++){
     const x=r()*256,y=r()*256,len=14+r()*36;
     g.strokeStyle='rgba(32,34,38,0.48)';g.lineWidth=1+r()*1.2;
     g.beginPath();g.moveTo(x,y);g.lineTo(x+(r()-0.5)*len,y+(r()-0.2)*len*0.5);g.stroke();
   }
   for(let i=0;i<600;i++){
-    const v=r()>0.5?215:48;
-    g.fillStyle=`rgba(${v},${v},${v-6},0.16)`;
-    g.fillRect(r()*256,r()*256,2,2);
+    const v=r()>0.5?215:48;g.fillStyle=`rgba(${v},${v},${v-6},0.16)`;g.fillRect(r()*256,r()*256,2,2);
   }
   return uploadTex(c,false);
 }
 
-// 2) GERÇEKÇİ ALP ÇAYIRI & YOSUN DOKUSU (256x256 seamless)
 function createGrassTexture(){
   const c=document.createElement('canvas');c.width=256;c.height=256;
   const g=c.getContext('2d');
   g.fillStyle='#4f6d31';g.fillRect(0,0,256,256);
-  let sd=209;
-  const r=()=>{sd=(sd*16807)%2147483647;return(sd-1)/2147483646;};
-  // Doğal güneşli/gölgeli çayır lekeleri ve toprak geçişleri
+  let sd=209;const r=()=>{sd=(sd*16807)%2147483647;return(sd-1)/2147483646;};
   const pal=['rgba(112,140,56,0.34)','rgba(54,84,34,0.36)','rgba(86,112,48,0.34)','rgba(118,108,78,0.22)','rgba(38,64,28,0.32)'];
   for(let i=0;i<160;i++){
     const bx=r()*256,by=r()*256,rad=12+r()*28,col=pal[i%pal.length];
     for(let ox=-256;ox<=256;ox+=256)for(let oy=-256;oy<=256;oy+=256){
-      const px=bx+ox,py=by+oy;
-      if(px<-45||px>301||py<-45||py>301)continue;
+      const px=bx+ox,py=by+oy;if(px<-45||px>301||py<-45||py>301)continue;
       g.fillStyle=col;g.beginPath();g.arc(px,py,rad,0,Math.PI*2);g.fill();
     }
   }
-  // 950 ince ot tutamı
   for(let i=0;i<950;i++){
     const x=r()*256,y=r()*256;
-    g.strokeStyle=r()>0.45?'rgba(138,168,72,0.35)':'rgba(32,56,22,0.40)';
-    g.lineWidth=1.1;
+    g.strokeStyle=r()>0.45?'rgba(138,168,72,0.35)':'rgba(32,56,22,0.40)';g.lineWidth=1.1;
     g.beginPath();g.moveTo(x,y);g.lineTo(x+(r()-0.5)*5,y-3-r()*6);g.stroke();
   }
   return uploadTex(c,false);
 }
 
-// 3) FOTOGERÇEKÇİ ALP ÇAM / LADİN AĞACI SPRITE DOKUSU (256x256 RGBA)
 function createPineTexture(){
   const c=document.createElement('canvas');c.width=256;c.height=256;
-  const g=c.getContext('2d');
-  g.clearRect(0,0,256,256);
-  // Gerçekçi kahverengi gövde
+  const g=c.getContext('2d');g.clearRect(0,0,256,256);
   const trG=g.createLinearGradient(118,0,138,0);
   trG.addColorStop(0,'#2b1b11');trG.addColorStop(0.5,'#573924');trG.addColorStop(1,'#24160d');
   g.fillStyle=trG;g.fillRect(118,175,20,76);
-
-  let sd=317;
-  const r=()=>{sd=(sd*16807)%2147483647;return(sd-1)/2147483646;};
-  // Alttan tepeye 22 katmanlı sarkık iğne yapraklı çam dalları!
+  let sd=317;const r=()=>{sd=(sd*16807)%2147483647;return(sd-1)/2147483646;};
   for(let layer=0;layer<22;layer++){
-    const t=layer/21; // 0 alt -> 1 sivri tepe
-    const y=216-t*196;
-    const maxW=(1-Math.pow(t,0.88))*98+8;
-    const branches=Math.max(4,Math.round((1-t)*15+5));
+    const t=layer/21,y=216-t*196,maxW=(1-Math.pow(t,0.88))*98+8,branches=Math.max(4,Math.round((1-t)*15+5));
     for(let b=0;b<branches;b++){
-      const u=(b/(branches-1))*2-1;
-      const bx=128+u*maxW*(0.82+r()*0.28);
-      const by=y+Math.abs(u)*14+(r()-0.5)*9;
-      const brLen=14+(1-t)*24;
-      // Alt koyu gölge iğneleri
+      const u=(b/(branches-1))*2-1,bx=128+u*maxW*(0.82+r()*0.28),by=y+Math.abs(u)*14+(r()-0.5)*9,brLen=14+(1-t)*24;
       g.strokeStyle='#102916';g.lineWidth=5+(1-t)*4;g.lineCap='round';
       g.beginPath();g.moveTo(128,y-5);g.quadraticCurveTo((128+bx)*0.5,y+2,bx,by+4);g.stroke();
-      // Orta zengin çam yeşili
       g.strokeStyle=r()>0.4?'#1f4724':'#28572b';g.lineWidth=3.8+(1-t)*3.2;
       g.beginPath();g.moveTo(128,y-6);g.quadraticCurveTo((128+bx)*0.5,y,bx,by+1);g.stroke();
-      // Güneş alan üst iğne uçları
       if(u<0.35||r()>0.4){
         g.strokeStyle='#4a7836';g.lineWidth=2.0+(1-t)*1.8;
         g.beginPath();g.moveTo(lerp(128,bx,0.45),lerp(y-5,by,0.45));g.lineTo(bx,by-1);g.stroke();
       }
-      // İnce yaprak püskülleri
       for(let n=0;n<4;n++){
         const nx=lerp(128,bx,0.4+n*0.18),ny=lerp(y-4,by,0.4+n*0.18);
         g.fillStyle=n%2===0?'#1b3f1f':'#3b692c';
@@ -787,11 +818,9 @@ function createPineTexture(){
   return uploadTex(c,true);
 }
 
-// 4) PAMUKSU VOLÜMETRİK BULUT & VADİ SİSİ DOKUSU (256x256 RGBA)
 function createCloudTexture(){
   const c=document.createElement('canvas');c.width=256;c.height=256;
-  const g=c.getContext('2d');
-  g.clearRect(0,0,256,256);
+  const g=c.getContext('2d');g.clearRect(0,0,256,256);
   const puffs=[
     [128,134,82,0.52,'240,246,252'],[88,142,60,0.48,'228,238,248'],[170,144,62,0.48,'228,238,248'],
     [110,108,64,0.58,'255,255,255'],[152,114,56,0.55,'255,255,255'],[128,124,68,0.62,'255,255,255'],
@@ -799,19 +828,15 @@ function createCloudTexture(){
   ];
   for(const [x,y,r,a,rgb] of puffs){
     const rg=g.createRadialGradient(x,y-r*0.15,r*0.08,x,y,r);
-    rg.addColorStop(0,`rgba(${rgb},${a})`);
-    rg.addColorStop(0.55,`rgba(${rgb},${a*0.55})`);
-    rg.addColorStop(1,`rgba(${rgb},0)`);
+    rg.addColorStop(0,`rgba(${rgb},${a})`);rg.addColorStop(0.55,`rgba(${rgb},${a*0.55})`);rg.addColorStop(1,`rgba(${rgb},0)`);
     g.fillStyle=rg;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();
   }
   return uploadTex(c,true);
 }
 
-// 5) KÖPÜKLÜ ŞELALE DOKUSU (128x256 RGBA)
 function createWaterfallTexture(){
   const c=document.createElement('canvas');c.width=128;c.height=256;
-  const g=c.getContext('2d');
-  g.clearRect(0,0,128,256);
+  const g=c.getContext('2d');g.clearRect(0,0,128,256);
   const bg=g.createLinearGradient(0,0,128,0);
   bg.addColorStop(0,'rgba(220,242,255,0)');bg.addColorStop(0.2,'rgba(210,238,252,0.72)');
   bg.addColorStop(0.5,'rgba(248,252,255,0.92)');bg.addColorStop(0.8,'rgba(210,238,252,0.72)');bg.addColorStop(1,'rgba(220,242,255,0)');
@@ -894,7 +919,6 @@ void main(){
   gl_FragColor=vec4(col,1.0);
 }`;
 
-// TRİPLANAR DOKULU KAYA + ÇAYIR + KAR + NEHİR MESH SHADERI!
 const MESH_VS=`
 attribute vec3 aPos;
 attribute vec3 aNorm;
@@ -943,7 +967,6 @@ void main(){
   vec3 V = normalize(uCamPos - vWorldPos);
   if(dot(N, V) < 0.0) N = -N;
 
-  // Kusursuz triplanar kaya dokusu (dik kayalık ve kemerlerde SIFIR uzama!)
   vec3 tw = pow(abs(N), vec3(3.0));
   tw /= (tw.x + tw.y + tw.z + 0.0001);
   float rs = 0.042;
@@ -960,18 +983,13 @@ void main(){
   float isGreen = smoothstep(0.05, 0.18, base.g - max(base.r, base.b)) * (1.0 - isWater) * (1.0 - smoothstep(0.15, 0.35, em));
   float isRock  = clamp(1.0 - isWater - isSnow - isGreen, 0.0, 1.0) * (1.0 - smoothstep(0.15, 0.35, em));
 
-  // Doğal kaya + yüksek yüzeylerde yosun/çimen geçişi
   vec3 rockFinal = rockTex * (base * 1.48);
   float ledgeMoss = smoothstep(0.58, 0.84, N.y) * (1.0 - smoothstep(46.0, 62.0, vWorldPos.y));
   rockFinal = mix(rockFinal, grassTex * 0.95, ledgeMoss * 0.58);
 
-  // Doğal çayır (dokulu, canlı ama asla neon değil!)
   vec3 grassFinal = mix(grassTex, grassTex * (base * 2.15), 0.38);
-
-  // Parlak Alp karı (hafif kaya kıvrımı dokusuyla)
   vec3 snowFinal = base * (0.90 + 0.14 * rockTex.r);
 
-  // Hareketli köpüklü Alp nehri / gölü
   float wv = 0.5 + 0.5 * sin(vWorldPos.z * 0.85 - uTime * 4.8 + rockTex.r * 5.0);
   vec3 waterFinal = mix(vec3(0.08, 0.44, 0.60), vec3(0.20, 0.66, 0.78), wv * 0.6 + rockTex.g * 0.4);
   waterFinal = mix(waterFinal, vec3(0.94, 0.98, 1.0), smoothstep(0.76, 0.92, wv * rockTex.r + 0.18) * 0.6);
@@ -982,7 +1000,6 @@ void main(){
   albedo = mix(albedo, snowFinal, isSnow);
   albedo = mix(albedo, waterFinal, isWater);
 
-  // Doku tabanlı yüzey kabartma ışığı (gerçekçi kırık taş derinliği!)
   float lum = dot(rockTex, vec3(0.33));
   vec3 Nlit = normalize(N + vec3((lum - 0.5) * 0.55, (rockTex.g - 0.5) * 0.45, (rockTex.b - 0.5) * 0.45) * isRock);
 
@@ -1007,13 +1024,11 @@ void main(){
 
   vec3 lit = albedo * (direct + amb) + vec3(1.0, 0.98, 0.92) * spec * (0.4 + 0.6 * uDayF + 0.5 * uWarmF) + lampCol * albedo + albedo * em * 1.25;
 
-  // Gerçekçi Alp mavi atmosfer derinliği
   float fAmt = clamp(1.0 - exp(-max(0.0, vDist) * (uFogRate + inCave * 0.0045)), 0.0, 0.82);
   vec3 fogC = mix(uFogCol, vec3(0.06, 0.08, 0.16), inCave);
   gl_FragColor = vec4(clamp(mix(lit, fogC, fAmt), 0.0, 1.0), 1.0);
 }`;
 
-// FOTOGERÇEKÇİ ÇAM ORMANI & ŞELALE UV SHADERI
 const UV_VS=`
 attribute vec3 aPos;
 attribute vec2 aUv;
@@ -1079,11 +1094,10 @@ void main(){
   gl_FragColor = vec4(mix(col, uFogCol, fAmt), alpha);
 }`;
 
-// KAMERAYA DÖNÜK YUMUŞAK 3D BULUT & VADİ SİSİ BİLLBOARD SHADERI!
 const CLOUD_VS=`
 attribute vec3 aCenter;
 attribute vec2 aCorner;
-attribute vec2 aSize; // x = yarıçap, y = temel şeffaflık
+attribute vec2 aSize;
 uniform vec3 uCamPos, uCamF, uCamR, uCamU;
 uniform float uFx, uFy, uCyShift;
 varying vec2 vUv;
@@ -1209,8 +1223,9 @@ function buildTerrainMesh(destCat){
       const dPad=Math.hypot(p.x-DEST_PT.x,p.z-DEST_Z);
       if(dPad<42&&p.z>990){
         if(destCat===2){const lk=1-smStep(24,40,dPad);r=lerp(r,0.06,lk);g=lerp(g,0.50,lk);bl=lerp(bl,0.78,lk);}
-        else if(destCat===1){const st=1-smStep(16,26,dPad);r=lerp(r,0.60,st);g=lerp(g,0.59,st);bl=lerp(bl,0.55,st);}
-        else if(destCat===3){const ar=1-smStep(16,28,dPad);r=lerp(r,0.34,ar);g=lerp(g,0.30,ar);bl=lerp(bl,0.50,ar);}
+        else if(destCat===1||destCat===4){const st=1-smStep(16,26,dPad);r=lerp(r,0.60,st);g=lerp(g,0.59,st);bl=lerp(bl,0.55,st);}
+        else if(destCat===3){const ic=1-smStep(18,32,dPad);r=lerp(r,0.88,ic);g=lerp(g,0.94,ic);bl=lerp(bl,1.0,ic);}
+        else if(destCat===5){const ar=1-smStep(16,28,dPad);r=lerp(r,0.34,ar);g=lerp(g,0.30,ar);bl=lerp(bl,0.50,ar);}
       }
       b.addVert(p.x,p.y,p.z,N.x,N.y,N.z,r,g,bl,em);
     }
@@ -1219,59 +1234,33 @@ function buildTerrainMesh(destCat){
   return b.upload(gl);
 }
 
-// GERÇEK HEYKELTIRAŞ 3D TAŞ KEMERLER (RESİMDEKİ GİBİ ORGANİK & YOSUNLU!), KÖPRÜLER, MAĞARALAR & İĞNELER
 function buildStructuresMesh(){
   const b=createBuilder();
-
-  // 1. 6 ORGANİK YONTULMUŞ 3D DOĞAL TAŞ KEMER (Toroidal çok halkalı kesit + 3D kaya kıvrımı!)
   for(const za of ARCH_Z){
     const pc=pathPtZ(za);
-    const nArc=26,nTube=10;
-    const rings=[];
+    const nArc=26,nTube=10,rings=[];
     for(let i=0;i<=nArc;i++){
-      // -0.22*PI'den 1.22*PI'ye tam doğal taş kemer yayı (iki ayağı vadiye kök salar!)
-      const u=i/nArc;
-      const th=lerp(-0.26*Math.PI, 1.26*Math.PI, u);
-      const ca=Math.cos(th),sa=Math.sin(th);
-      const RmajX=22.5,RmajY=18.5;
-      const cx=pc.x+ca*RmajX, cy=pc.y-2.5+sa*RmajY;
-      // Ayaklarda kalın kaya kütlesi, tepede zarif doğal kemer kalınlığı!
-      const baseRad=lerp(11.5, 5.4, Math.pow(Math.max(0,sa),0.75));
-      const rxDir={x:ca,y:sa,z:0};
-      const ring=[];
+      const u=i/nArc,th=lerp(-0.26*Math.PI,1.26*Math.PI,u),ca=Math.cos(th),sa=Math.sin(th);
+      const cx=pc.x+ca*22.5,cy=pc.y-2.5+sa*18.5;
+      const baseRad=lerp(11.5,5.4,Math.pow(Math.max(0,sa),0.75));
+      const rxDir={x:ca,y:sa,z:0},ring=[];
       for(let j=0;j<nTube;j++){
         const ph=(j/nTube)*Math.PI*2,cp=Math.cos(ph),sp=Math.sin(ph);
         const crag=1.0+0.18*Math.sin(th*5+ph*2+za)+0.12*Math.cos(th*3-ph*3);
-        const rad=baseRad*crag;
-        const radZ=baseRad*0.92*crag;
-        const vx=cx+rxDir.x*cp*rad;
-        const vy=cy+rxDir.y*cp*rad;
-        const vz=za+sp*radZ;
+        const rad=baseRad*crag,radZ=baseRad*0.92*crag;
         const N=norm({x:rxDir.x*cp,y:rxDir.y*cp,z:sp});
-        // Üst yamaçlarda doğal yosunlu taş, altlarda sıcak granit
         const isTop=N.y>0.52&&sa>0.25;
-        const rr=isTop?0.36:0.66,gg=isTop?0.52:0.63,bb=isTop?0.22:0.57;
-        ring.push(b.addVert(vx,vy,vz,N.x,N.y,N.z,rr,gg,bb,0));
+        ring.push(b.addVert(cx+rxDir.x*cp*rad,cy+rxDir.y*cp*rad,za+sp*radZ,N.x,N.y,N.z,isTop?0.36:0.66,isTop?0.52:0.63,isTop?0.22:0.57,0));
       }
       rings.push(ring);
     }
-    for(let i=0;i<nArc;i++){
-      for(let j=0;j<nTube;j++){
-        const jn=(j+1)%nTube;
-        b.addQuad(rings[i][j],rings[i][jn],rings[i+1][jn],rings[i+1][j]);
-      }
-    }
+    for(let i=0;i<nArc;i++)for(let j=0;j<nTube;j++){const jn=(j+1)%nTube;b.addQuad(rings[i][j],rings[i][jn],rings[i+1][jn],rings[i+1][j]);}
   }
-
-  // 2. 3 DOĞAL KEMERLİ KAYA KÖPRÜSÜ
   for(const zb of BRIDGE_Z){
-    const pc=pathPtZ(zb);
-    const steps=16,span=50,rings=[];
+    const pc=pathPtZ(zb),steps=16,span=50,rings=[];
     for(let i=0;i<=steps;i++){
       const u=(i/steps)*2-1,x=pc.x+u*span;
-      const archBot=pc.y+11.5-u*u*24.0;
-      const archTop=pc.y+16.5-u*u*8.5+Math.sin(u*5+zb)*1.2;
-      const w=5.0+Math.abs(u)*2.8;
+      const archBot=pc.y+11.5-u*u*24.0,archTop=pc.y+16.5-u*u*8.5+Math.sin(u*5+zb)*1.2,w=5.0+Math.abs(u)*2.8;
       rings.push([
         b.addVert(x,archBot,zb-w,0,-0.6,-0.8,0.62,0.60,0.55,0),
         b.addVert(x,archBot,zb+w,0,-0.6, 0.8,0.62,0.60,0.55,0),
@@ -1281,18 +1270,14 @@ function buildStructuresMesh(){
     }
     for(let i=0;i<steps;i++){const A=rings[i],B=rings[i+1];for(let k=0;k<4;k++){const n=(k+1)%4;b.addQuad(A[k],A[n],B[n],B[k]);}}
   }
-
-  // 3. 2 UZUN SARKITLI & PARLAYAN KRİSTALLİ DAĞ MAĞARASI
   for(const cz of CAVE_ZONES){
-    const zStart=cz.s0*100,zEnd=cz.s1*100;
-    const slices=Math.round((zEnd-zStart)/5.5),segs=16,rings=[];
+    const zStart=cz.s0*100,zEnd=cz.s1*100,slices=Math.round((zEnd-zStart)/5.5),segs=16,rings=[];
     for(let i=0;i<=slices;i++){
       const z=lerp(zStart,zEnd,i/slices),pc=pathPtZ(z),ring=[];
       for(let k=0;k<segs;k++){
         const ang=(k/segs)*Math.PI*2,ca=Math.cos(ang),sa=Math.sin(ang);
         const rad=12.8+Math.sin(ang*3+z*0.14)*1.4+Math.cos(z*0.09)*0.8;
-        const x=pc.x+ca*rad*1.12,y=pc.y+sa*rad*0.92;
-        ring.push(b.addVert(x,y,z,-ca,-sa,0,0.54,0.53,0.58,0));
+        ring.push(b.addVert(pc.x+ca*rad*1.12,pc.y+sa*rad*0.92,z,-ca,-sa,0,0.54,0.53,0.58,0));
       }
       rings.push(ring);
       if(i>1&&i<slices-1&&i%2===0){
@@ -1312,50 +1297,38 @@ function buildStructuresMesh(){
       for(let k=0;k<segs;k++){const n=(k+1)%segs;b.addQuad(iR[k],oR[k],oR[n],iR[n]);}
     });
   }
-
-  // 4. SAĞ YAMACIN KAYALIĞINDA GÖRÜNEN DOĞAL MAĞARA AĞIZLARI (Referans resimdeki sağ dağ mağarası!)
-  [252, 435, 760].forEach(zm=>{
+  [252,435,760].forEach(zm=>{
     const pc=pathPtZ(zm),mx=pc.x+42,my=getTerrainY(mx,zm)+6;
     b.addCyl(mx,my-5,zm,7.5,5.5,9,10,0.12,0.13,0.16,0);
   });
-
-  // 5. 14 SİVRİ DAĞ İĞNESİ
   for(let i=0;i<14;i++){
-    const z=105+i*62;
-    if((z>490&&z<655)||(z>885&&z<980))continue;
-    const pc=pathPtZ(z),side=i%2===0?1:-1;
-    const sx=pc.x+side*(24+hash2(i,3)*12),by=getTerrainY(sx,z)-3,h=28+hash2(i,7)*22;
+    const z=105+i*62;if((z>490&&z<655)||(z>885&&z<980))continue;
+    const pc=pathPtZ(z),side=i%2===0?1:-1,sx=pc.x+side*(24+hash2(i,3)*12),by=getTerrainY(sx,z)-3,h=28+hash2(i,7)*22;
     b.addCone(sx,by,z,5.8+hash2(i,9)*2.6,h,7,0.64,0.61,0.56,0);
     if(by+h>54)b.addCone(sx,by+h*0.72,z,2.0,h*0.30,7,0.96,0.98,1.0,0);
   }
   return b.upload(gl);
 }
 
-// 760 ADET FOTOGERÇEKÇİ ÇAPRAZ DOKULU 3D ÇAM AĞACI (0 KONİ, GERÇEK İĞNE YAPRAKLI ORMAN!)
 function buildTreesMesh(){
   const pos=[],uv=[],sh=[],idx=[];
   const addQuad=(x0,y0,z0,x1,y1,z1,h,shade)=>{
     const id=pos.length/3;
     pos.push(x0,y0,z0, x1,y1,z1, x1,y1+h,z1, x0,y0+h,z0);
     uv.push(0,0, 1,0, 1,1, 0,1);
-    sh.push(shade*0.72, shade*0.72, shade*1.12, shade*1.12);
+    sh.push(shade*0.72,shade*0.72,shade*1.12,shade*1.12);
     idx.push(id,id+1,id+2, id,id+2,id+3);
   };
   for(let i=0;i<760;i++){
     const z=30+hash2(i,11)*965;
     if((z>516&&z<636)||(z>900&&z<974))continue;
-    const pc=pathPtZ(z);
-    const side=i%2===0?1:-1;
+    const pc=pathPtZ(z),side=i%2===0?1:-1;
     const inDense=(z>305&&z<508)||(z>795&&z<895)||(z>190&&z<295);
     const dist=inDense?(11+hash2(i,13)*62):(16+hash2(i,13)*88);
     const tx=pc.x+side*dist,ty=getTerrainY(tx,z)-0.9;
     if(ty>50)continue;
-    const h=8.5+hash2(i,17)*10.5,hw=h*0.42;
-    const ang=hash2(i,19)*Math.PI;
-    const shade=0.78+hash2(i,23)*0.34;
-    // 2 Çapraz 3D Düzlem (her açıdan dolgun çam ağacı!)
-    const c1=Math.cos(ang)*hw,s1=Math.sin(ang)*hw;
-    const c2=Math.cos(ang+1.57)*hw,s2=Math.sin(ang+1.57)*hw;
+    const h=8.5+hash2(i,17)*10.5,hw=h*0.42,ang=hash2(i,19)*Math.PI,shade=0.78+hash2(i,23)*0.34;
+    const c1=Math.cos(ang)*hw,s1=Math.sin(ang)*hw,c2=Math.cos(ang+1.57)*hw,s2=Math.sin(ang+1.57)*hw;
     addQuad(tx-c1,ty,z-s1, tx+c1,ty,z+s1, h, shade);
     addQuad(tx-c2,ty,z-s2, tx+c2,ty,z+s2, h, shade*0.92);
   }
@@ -1367,7 +1340,6 @@ function buildTreesMesh(){
   return vao;
 }
 
-// 13 KÖPÜKLÜ, DOKULU, DERİNLİK TESTLİ 3D ŞELALE (Referans resimdeki sağ kayalık şelaleleri!)
 function buildWaterfallsMesh(){
   const pos=[],uv=[],sh=[],idx=[];
   WATERFALL_POS.length=0;
@@ -1380,14 +1352,9 @@ function buildWaterfallsMesh(){
     const w=4.4+(k%3)*1.1,segs=8,baseId=pos.length/3;
     for(let s=0;s<=segs;s++){
       const t=s/segs,cx=lerp(xTop,xBot,Math.pow(t,0.68)),cy=lerp(yTop,yBot,t),ww=w*(0.85+t*0.48);
-      pos.push(cx,cy,z-ww, cx,cy,z+ww);
-      uv.push(0,1-t, 1,1-t);
-      sh.push(1,1);
+      pos.push(cx,cy,z-ww, cx,cy,z+ww);uv.push(0,1-t, 1,1-t);sh.push(1,1);
     }
-    for(let s=0;s<segs;s++){
-      const a=baseId+s*2,b0=a+1,c=a+2,d=a+3;
-      idx.push(a,b0,d, a,d,c);
-    }
+    for(let s=0;s<segs;s++){const a=baseId+s*2;idx.push(a,a+1,a+3, a,a+3,a+2);}
   });
   const vao={count:idx.length};
   vao.pBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vao.pBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(pos),gl.STATIC_DRAW);
@@ -1397,31 +1364,22 @@ function buildWaterfallsMesh(){
   return vao;
 }
 
-// 150 ADET YUMUŞAK PAMUKSU 3D BULUT & VADİ SİSİ BİLLBOARDU (Referans resimdeki gibi dağ eteklerini saran!)
 function buildCloudsMesh(){
   const ctr=[],cor=[],sz=[],idx=[];
   const addPuff=(x,y,z,rad,alpha)=>{
     const id=ctr.length/3;
-    [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([cx,cy])=>{
-      ctr.push(x,y,z);cor.push(cx,cy);sz.push(rad,alpha);
-    });
+    [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([cx,cy])=>{ctr.push(x,y,z);cor.push(cx,cy);sz.push(rad,alpha);});
     idx.push(id,id+1,id+2, id,id+2,id+3);
   };
-  // 1) Zirve altı bulut denizi (z = 22..105)
   for(let i=0;i<44;i++){
     const z=20+hash2(i,21)*88,pc=pathPtZ(z);
     addPuff(pc.x+(hash2(i,23)-0.5)*155, 50+(hash2(i,25)-0.5)*10, z, 15+hash2(i,27)*16, 0.78);
   }
-  // 2) Dağ eteklerine ve şelale diplerine sarılan hafif bembeyaz Alp bulut tutamları (Referans resim!)
   for(let i=0;i<84;i++){
-    const z=125+hash2(i,41)*855;
-    if((z>512&&z<638)||(z>896&&z<974))continue;
-    const pc=pathPtZ(z),side=i%2===0?1:-1;
-    const dist=26+hash2(i,43)*75;
-    const yOff=hash2(i,45)>0.5?(14+hash2(i,47)*22):(-10+hash2(i,47)*8);
+    const z=125+hash2(i,41)*855;if((z>512&&z<638)||(z>896&&z<974))continue;
+    const pc=pathPtZ(z),side=i%2===0?1:-1,dist=26+hash2(i,43)*75,yOff=hash2(i,45)>0.5?(14+hash2(i,47)*22):(-10+hash2(i,47)*8);
     addPuff(pc.x+side*dist, pc.y+yOff, z, 14+hash2(i,49)*18, 0.42);
   }
-  // 3) 2. Bulut geçişi (z = 640..705)
   for(let i=0;i<24;i++){
     const z=640+hash2(i,31)*65,pc=pathPtZ(z);
     addPuff(pc.x+(hash2(i,33)-0.5)*110, pc.y+(hash2(i,35)-0.5)*10, z, 14+hash2(i,37)*15, 0.72);
@@ -1434,7 +1392,7 @@ function buildCloudsMesh(){
   return vao;
 }
 
-// 4 Bölüme Özel 3D Varış Noktası Yapıları
+// 6 Bölüme Özel 3D Varış Noktası Yapıları
 function buildDestinationMesh(cat){
   const b=createBuilder();
   const cx=DEST_PT.x,by=DEST_PAD_Y,cz=DEST_Z;
@@ -1449,6 +1407,7 @@ function buildDestinationMesh(cat){
   });
 
   if(cat===0){
+    // 🏕️ Alp Zirve Kampı
     b.addBox(cx+13,by+3.4,cz+14,12,6.8,9,0.56,0.30,0.12,0.1);
     b.addCone(cx+13,by+6.8,cz+14,9.2,5.6,4,0.96,0.98,1.0,0);
     b.addBox(cx+10,by+3.6,cz+9.4,2.4,2.2,0.3,1.0,0.88,0.32,0.95);
@@ -1456,19 +1415,43 @@ function buildDestinationMesh(cat){
     [[-13,11,[0.98,0.45,0.09]],[-6,15,[0.0,0.66,0.91]],[-16,5,[0.96,0.74,0.08]]].forEach(([ox,oz,c])=>b.addCone(cx+ox,by,cz+oz,3.6,4.2,4,c[0],c[1],c[2],0.35));
     b.addCone(cx-1,by+0.2,cz+12,1.6,2.8,6,1.0,0.58,0.12,0.95);
   }else if(cat===1){
+    // 🏰 Alp Gözlem Kalesi
     b.addBox(cx,by+4.5,cz+18,26,9,7,0.64,0.63,0.60,0);
     [-12,12].forEach(ox=>{b.addCyl(cx+ox,by,cz+18,3.2,3.0,14,10,0.58,0.57,0.55,0);b.addCone(cx+ox,by+14,cz+18,3.9,5.5,10,0.14,0.34,0.78,0.25);});
     b.addCyl(cx,by,cz+18,4.6,4.4,16,12,0.66,0.65,0.62,0);
     b.addCone(cx,by+16,cz+18,5.2,5.2,12,0.08,0.76,0.46,0.35);
     b.addBox(cx,by+2.8,cz+14.3,4.0,5.2,0.5,1.0,0.90,0.40,0.95);
   }else if(cat===2){
+    // 🏝️ Turkuaz Göl İskelesi
     b.addBox(cx,by+0.5,cz+14,8.5,0.9,16,0.64,0.36,0.14,0.1);
     b.addBox(cx+10,by+3.2,cz+18,10,6.2,8,0.72,0.42,0.16,0.1);
     b.addCone(cx+10,by+6.3,cz+18,7.6,4.6,4,0.04,0.52,0.82,0.25);
     b.addBox(cx+10,by+3.2,cz+13.9,3.0,2.4,0.3,1.0,0.90,0.35,0.95);
     b.addBox(cx-13,by+0.9,cz+13,3.2,1.3,7.2,0.92,0.18,0.24,0.3);
     b.addCone(cx-13,by+1.5,cz+13,2.4,7.8,3,0.98,0.99,1.0,0.25);
+  }else if(cat===3){
+    // 🗼 Buzul Seyir Kulesi (Yüksek Kırmızı-Beyaz Fener Kulesi + Işıklı Seyir Terası)
+    b.addCyl(cx,by,cz+16,5.2,4.2,7,14,0.94,0.16,0.26,0.2);
+    b.addCyl(cx,by+7,cz+16,4.2,3.4,7,14,0.96,0.98,1.0,0.15);
+    b.addCyl(cx,by+14,cz+16,3.4,2.8,6,14,0.94,0.16,0.26,0.2);
+    b.addCyl(cx,by+20,cz+16,5.4,5.4,1.6,16,0.16,0.66,0.92,0.4);
+    b.addCyl(cx,by+21.6,cz+16,2.8,2.8,3.6,12,1.0,0.92,0.42,0.95);
+    b.addCone(cx,by+25.2,cz+16,3.8,4.2,12,0.49,0.23,0.93,0.35);
+    b.addBox(cx-11,by+2.8,cz+15,8,5.6,7,0.85,0.92,0.98,0.1);
+  }else if(cat===4){
+    // 🚡 Zirve Teleferik Üssü (İstasyon + Dev Direk + Renkli Asılı Teleferik Kabinleri)
+    b.addBox(cx,by+4.2,cz+18,22,8.4,10,0.96,0.72,0.08,0.22);
+    b.addBox(cx,by+9.0,cz+18,24,1.6,11.5,0.20,0.24,0.38,0.15);
+    b.addBox(cx-5,by+4.6,cz+12.9,5.5,3.4,0.3,0.32,0.82,1.0,0.85);
+    b.addBox(cx+5,by+4.6,cz+12.9,5.5,3.4,0.3,0.32,0.82,1.0,0.85);
+    // Teleferik direkleri ve kabinleri
+    [-16,16].forEach((ox,i)=>{
+      b.addCyl(cx+ox,by,cz+12,1.1,0.7,18,8,0.42,0.46,0.54,0);
+      b.addBox(cx+ox,by+17.2,cz+12,6.5,1.1,1.2,0.94,0.16,0.26,0.3);
+      b.addBox(cx+ox+(i===0?3:-3),by+12.8,cz+12,3.6,3.4,3.4,i===0?0.94:0.0,i===0?0.16:0.72,i===0?0.26:0.92,0.45);
+    });
   }else{
+    // 🏟️ Şampiyonlar Zirve Arenası
     b.addBox(cx-11,by+7.5,cz+14,3.8,15,3.8,0.42,0.18,0.78,0.35);
     b.addBox(cx+11,by+7.5,cz+14,3.8,15,3.8,0.42,0.18,0.78,0.35);
     b.addBox(cx,by+16.2,cz+14,27,3.6,4.4,0.98,0.76,0.08,0.55);
@@ -1874,7 +1857,6 @@ function tick(now){
     nextAmbient-=dt;if(nextAmbient<=0){nextAmbient=6.0+Math.random()*5.5;playSound('eagle');}
   }
 
-  // Telemetri Şeridi
   if(mode==='flying'||mode==='quiz'||mode==='landed'){
     $('flight-banner').style.opacity=(mode==='flying'||mode==='landed')?'1':'0.88';
     const zp=$('f-pill-zone'),tp=$('f-pill-time'),dest=DESTINATIONS[curCat];
@@ -1903,7 +1885,6 @@ function tick(now){
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.disable(gl.CULL_FACE);
 
-    // A) Gökyüzü Kubbesi
     gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
     gl.useProgram(skyProg);
     gl.bindBuffer(gl.ARRAY_BUFFER,skyBuf);
@@ -1914,7 +1895,6 @@ function tick(now){
     gl.uniform3f(uSky.uCamF,fr.F.x,fr.F.y,fr.F.z);gl.uniform3f(uSky.uCamR,fr.R.x,fr.R.y,fr.R.z);gl.uniform3f(uSky.uCamU,fr.U.x,fr.U.y,fr.U.z);
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
 
-    // B) Triplanar Granit Kaya & Çayır Dokulu 3D Arazi, Kemerler, Köprüler, Mağaralar & Varış Noktası
     gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);
     gl.useProgram(meshProg);
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texRock);gl.uniform1i(uMesh.uTexRock,0);
@@ -1934,7 +1914,6 @@ function tick(now){
     if(cam.z>780)drawMeshVAO(MESH_DEST);
     for(const rk of fallingRocks)drawMeshVAO(MESH_BOULDER,rk.x,rk.y,rk.z,rk.sc,rk.rot);
 
-    // C) 760 Adet Gerçekçi İğne Yapraklı 3D Çam Ağacı (Alpha-Cutout, tam derinlik testi!)
     gl.useProgram(treeProg);
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texPine);gl.uniform1i(uTree.uTex,0);
     gl.uniform3f(uTree.uCamPos,cam.x,cam.y,cam.z);
@@ -1946,7 +1925,6 @@ function tick(now){
     gl.uniform1f(uTree.uFogRate,fogRate);
     drawUVVAO(treeProg,MESH_TREES);
 
-    // D) Köpüklü Animasyonlu 3D Şelaleler
     gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
     gl.useProgram(waterProg);
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texWater);gl.uniform1i(uWater.uTex,0);
@@ -1958,7 +1936,6 @@ function tick(now){
     gl.uniform3f(uWater.uKeyCol,dInfo.keyCol[0],dInfo.keyCol[1],dInfo.keyCol[2]);
     drawUVVAO(waterProg,MESH_WATER);
 
-    // E) Pamuksu 3D Bulut & Vadi Sisi Billboardları
     gl.useProgram(cloudProg);
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texCloud);gl.uniform1i(uCloud.uTex,0);
     gl.uniform3f(uCloud.uCamPos,cam.x,cam.y,cam.z);
