@@ -1,0 +1,2181 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; media-src 'none';">
+<title>3D Wingsuit • Dikdörtgenin Çevresi ve Alanı</title>
+<style>
+:root{
+  --purple:#7c3aed;--purple-bright:#9333ea;--purple-dark:#5b21b6;
+  --blue:#00a8e8;--blue-dark:#0077b6;
+  --green:#00b86b;--green-dark:#00854d;
+  --red:#ef233c;--red-dark:#b81428;
+  --yellow:#f5b700;--yellow-dark:#c28e00;
+  --dark:#0f172a;
+}
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;font-family:'Segoe UI',system-ui,-apple-system,sans-serif}
+html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;background:#38bdf8;color:#fff}
+#gl-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1}
+#fx-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:2}
+#confetti-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:200}
+.watermark{position:fixed;top:40%;left:50%;transform:translate(-50%,-50%) rotate(-15deg);font-size:clamp(19px,4vw,52px);font-weight:900;color:rgba(255,255,255,.11);text-shadow:0 2px 10px rgba(0,0,0,.22);pointer-events:none;white-space:nowrap;z-index:8}
+
+/* ÇAKIŞMASIZ & TAŞMASIZ ÜST DÜZEN */
+.top-stack{position:fixed;top:6px;left:50%;transform:translateX(-50%);width:calc(100% - 12px);max-width:1620px;display:flex;flex-direction:column;align-items:center;gap:5px;z-index:40;pointer-events:none}
+.top-hud{width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:5px}
+.top-hud *{pointer-events:auto}
+.hud-left{grid-column:1;justify-self:start;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.creator-pill{grid-column:2;justify-self:center;display:inline-flex;align-items:center;gap:6px;background:rgba(15,23,42,.76);border:2px solid rgba(196,181,253,.78);border-radius:24px;padding:2px 12px;backdrop-filter:blur(10px);box-shadow:0 4px 14px rgba(0,0,0,.28)}
+.creator-name{font-weight:900;font-size:clamp(12px,min(1.28vw,1.95vh),17px);color:#fff;white-space:nowrap}
+.creator-insta{background:linear-gradient(180deg,#ff3b53,var(--red));color:#fff;text-decoration:none;font-size:clamp(10.5px,min(1.12vw,1.68vh),14px);font-weight:900;padding:2px 9px;border-radius:14px;box-shadow:0 2px 0 var(--red-dark);white-space:nowrap}
+.hud-right{grid-column:3;justify-self:end;display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.hud-chip{background:rgba(15,23,42,.74);color:#fff;border:2px solid rgba(56,189,248,.7);border-radius:11px;padding:3px 8px;font-size:clamp(11.5px,min(1.12vw,1.75vh),15px);font-weight:900;display:inline-flex;align-items:center;gap:4px;backdrop-filter:blur(10px);white-space:nowrap}
+.hud-chip span{color:#fde047}
+.hud-btn{background:rgba(15,23,42,.78);color:#fff;border:2px solid rgba(196,181,253,.72);border-radius:10px;height:31px;padding:0 8px;font-size:clamp(11px,1.05vw,14px);font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:3px;backdrop-filter:blur(10px);white-space:nowrap;transition:transform .12s,background .15s}
+.hud-btn:hover{background:rgba(124,58,237,.84)}
+.hud-btn.muted{opacity:.55;border-color:rgba(148,163,184,.5)}
+.hud-btn:active{transform:translateY(2px)}
+
+.cam-switch{display:inline-flex;background:rgba(15,23,42,.8);border:2px solid rgba(196,181,253,.72);border-radius:11px;padding:2px;gap:2px;backdrop-filter:blur(10px)}
+.cam-seg{border:none;background:transparent;color:#cbd5e1;border-radius:8px;padding:3px 7px;font-size:clamp(10.5px,1vw,13.5px);font-weight:900;cursor:pointer;display:inline-flex;align-items:center;gap:3px;white-space:nowrap;transition:all .15s}
+.cam-seg:hover{color:#fff}
+.cam-seg.active{background:linear-gradient(135deg,#14d885,#009c5a);color:#fff;box-shadow:0 2px 8px rgba(0,184,107,.45)}
+.cam-seg.active.fpv{background:linear-gradient(135deg,#9333ea,#00a8e8);box-shadow:0 2px 8px rgba(124,58,237,.45)}
+
+.flight-banner{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;width:100%;pointer-events:none;transition:opacity .28s}
+.f-pill{background:rgba(12,20,38,.74);border:1.8px solid rgba(253,224,71,.78);color:#fff;border-radius:16px;padding:2px 10px;font-size:clamp(10.8px,min(1.1vw,1.65vh),14.2px);font-weight:800;backdrop-filter:blur(8px);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+.f-pill.cloud{background:rgba(3,105,161,.82);border-color:#bae6fd}
+.f-pill.leaf{background:rgba(21,128,61,.84);border-color:#86efac}
+.f-pill.cave{background:rgba(46,16,101,.88);border-color:#c4b5fd}
+.f-pill.water{background:rgba(6,148,162,.86);border-color:#a5f3fc}
+.f-pill.arch{background:rgba(190,18,60,.88);border-color:#fde047;animation:pulse .55s infinite alternate}
+.f-pill.acro{background:linear-gradient(90deg,#9333ea,#ef233c);border-color:#fef08a;animation:pulse .42s infinite alternate}
+.f-pill.rock{background:rgba(217,119,6,.92);border-color:#fef08a;animation:pulse .45s infinite alternate}
+.f-pill.land{background:linear-gradient(90deg,#00b86b,#00a8e8);border-color:#fef08a;animation:pulse .5s infinite alternate}
+.f-pill.day{background:rgba(2,132,199,.82);border-color:#fde047}
+.f-pill.sunset{background:rgba(194,65,12,.84);border-color:#fed7aa}
+.f-pill.night{background:rgba(30,27,75,.86);border-color:#93c5fd}
+.skip-btn{pointer-events:auto;background:rgba(255,255,255,.94);color:var(--purple-dark);border:2px solid var(--purple);border-radius:16px;padding:2px 10px;font-size:clamp(10.8px,1.05vw,13.8px);font-weight:900;cursor:pointer;display:none}
+.skip-btn.show{display:inline-flex;align-items:center;gap:4px}
+
+/* AÇILIŞ EKRANI (BUZLU CAM - ARKADAKİ GERÇEKÇİ ALP MANZARASINI SERGİLER) */
+#menu-overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:52px 12px 14px;z-index:35;background:radial-gradient(circle at center,rgba(12,20,38,.03),rgba(10,16,30,.26))}
+.menu-card{width:100%;max-width:940px;background:rgba(15,23,42,.56);border:2.2px solid rgba(255,255,255,.42);border-radius:24px;padding:clamp(11px,1.8vh,22px) clamp(12px,2vw,26px);box-shadow:0 20px 55px rgba(0,0,0,.42);backdrop-filter:blur(10px);display:flex;flex-direction:column;align-items:center;gap:clamp(7px,1.3vh,13px);text-align:center}
+.menu-badge{background:linear-gradient(90deg,var(--purple),var(--blue));color:#fff;font-size:clamp(11.5px,min(1.2vw,1.8vh),15px);font-weight:900;padding:4px 15px;border-radius:16px}
+.menu-title{font-size:clamp(21px,min(2.8vw,3.9vh),35px);font-weight:900;color:#fff;line-height:1.15;text-shadow:0 3px 12px rgba(0,0,0,.45)}
+.menu-sub{font-size:clamp(12.8px,min(1.25vw,1.85vh),16.5px);font-weight:600;color:#f8fafc;max-width:790px;line-height:1.35;text-shadow:0 1px 6px rgba(0,0,0,.4)}
+.menu-cam-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;background:rgba(12,20,38,.52);border:1.5px solid rgba(196,181,253,.45);border-radius:14px;padding:5px 11px}
+.menu-cam-lbl{font-size:clamp(12px,1.15vw,14.5px);font-weight:900;color:#fde047}
+.menu-grid{width:100%;display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(8px,1.2vh,13px)}
+.cat-btn{border:2px solid rgba(255,255,255,.44);border-radius:17px;padding:clamp(10px,1.6vh,17px) clamp(10px,1.4vw,16px);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;text-align:center;transition:transform .14s,filter .14s}
+.cat-btn:hover{transform:translateY(-3px);filter:brightness(1.08)}.cat-btn:active{transform:translateY(2px)}
+.cat-btn.c1{background:linear-gradient(135deg,rgba(147,51,234,.9),rgba(109,40,217,.9));box-shadow:0 5px 18px rgba(91,33,182,.42)}
+.cat-btn.c2{background:linear-gradient(135deg,rgba(0,180,240,.9),rgba(0,119,182,.9));box-shadow:0 5px 18px rgba(0,119,182,.42)}
+.cat-btn.c3{background:linear-gradient(135deg,rgba(16,196,118,.9),rgba(0,133,77,.9));box-shadow:0 5px 18px rgba(0,133,77,.42)}
+.cat-btn.c4{background:linear-gradient(135deg,rgba(244,63,94,.9),rgba(190,18,60,.9));box-shadow:0 5px 18px rgba(184,20,40,.42)}
+.cat-emo{font-size:clamp(22px,2.8vh,30px);line-height:1}
+.cat-name{font-size:clamp(14px,min(1.42vw,2.1vh),19.5px);font-weight:900;line-height:1.2}
+.cat-meta{font-size:clamp(11px,min(1.06vw,1.6vh),14px);font-weight:800;background:rgba(15,23,42,.34);padding:2px 11px;border-radius:11px}
+
+/* ALT BUZLU CAM SORU PANELİ */
+#quiz-layer{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 10px 42px;z-index:32;pointer-events:none}
+#quiz-layer.open{display:flex}
+.quiz-card{width:100%;max-width:1280px;background:rgba(13,22,42,.80);border:2.5px solid rgba(125,211,252,.64);border-radius:19px;padding:clamp(7px,1.1vh,12px) clamp(11px,1.4vw,17px);box-shadow:0 14px 40px rgba(0,0,0,.48);backdrop-filter:blur(12px);display:flex;flex-direction:column;gap:clamp(5px,0.8vh,8px);pointer-events:auto;animation:slideUp .26s ease}
+.quiz-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;border-bottom:2px solid rgba(250,204,21,.6);padding-bottom:4px}
+.q-tag{background:linear-gradient(90deg,var(--purple),var(--blue));color:#fff;padding:3px 11px;border-radius:10px;font-size:clamp(11.5px,min(1.15vw,1.72vh),15px);font-weight:900}
+.q-step-badge{background:var(--yellow);color:#3d2400;padding:3px 10px;border-radius:10px;font-size:clamp(11.5px,min(1.15vw,1.72vh),15px);font-weight:900}
+
+.quiz-body{display:grid;grid-template-columns:210px 1fr;gap:clamp(9px,1.1vw,15px);align-items:center;width:100%}
+.rect-preview{background:rgba(15,35,66,.78);border:2px solid rgba(56,189,248,.68);border-radius:13px;padding:5px;display:flex;align-items:center;justify-content:center;height:clamp(94px,13vh,126px)}
+.rect-preview svg{width:100%;height:100%;display:block;overflow:visible}
+.quiz-right{display:flex;flex-direction:column;gap:clamp(5px,0.85vh,8px);min-width:0}
+.q-text{font-size:clamp(15px,min(1.5vw,2.2vh),21.5px);font-weight:900;color:#f8fafc;line-height:1.26;text-align:left}
+
+.opts-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(6px,0.9vw,10px);width:100%}
+.quiz-card.answered-state .opts-grid{display:none}
+.opt-btn{background:rgba(255,255,255,.12);border:2.5px solid rgba(125,211,252,.72);border-radius:12px;padding:clamp(6px,0.95vh,10px) 9px;font-size:clamp(15.5px,min(1.65vw,2.4vh),22.5px);font-weight:900;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .12s;min-height:clamp(48px,6.8vh,68px)}
+.opt-btn:hover{background:rgba(56,189,248,.28);border-color:#fff;transform:translateY(-2px)}.opt-btn:active{transform:translateY(2px)}
+.opt-btn.correct{background:linear-gradient(135deg,#12d482,#009c5a);border-color:#fff;color:#fff}
+.opt-btn.wrong{background:linear-gradient(135deg,#ff475e,#d90429);border-color:#fff;color:#fff;animation:shake .35s}
+.opt-letter{background:var(--purple);color:#fff;width:clamp(24px,2.8vh,31px);height:clamp(24px,2.8vh,31px);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:clamp(12.5px,min(1.2vw,1.8vh),16.5px);flex-shrink:0}
+.opt-btn.correct .opt-letter{background:#fff;color:var(--green-dark)}
+.opt-btn.wrong .opt-letter{background:#fff;color:var(--red-dark)}
+
+.ok-banner{display:none;background:linear-gradient(135deg,#00b86b,#009c5a);border:2.5px solid #fff;border-radius:13px;padding:clamp(7px,1vh,11px) 14px;color:#fff;text-align:center;animation:popIn .26s ease;min-height:clamp(48px,6.8vh,68px);justify-content:center}
+.ok-banner.show{display:flex;flex-direction:column;align-items:center;gap:2px}
+.ok-banner-main{font-size:clamp(16px,min(1.75vw,2.5vh),23px);font-weight:900}
+.ok-banner-sub{font-size:clamp(12.5px,min(1.18vw,1.75vh),15.5px);font-weight:900;color:#fef08a}
+
+/* ALT İLERLEME */
+.bottom-progress{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);width:min(860px,calc(100% - 18px));background:rgba(12,20,38,.82);border:1.8px solid rgba(255,255,255,.45);border-radius:14px;padding:4px 11px;display:none;align-items:center;gap:8px;z-index:30;backdrop-filter:blur(6px)}
+.bottom-progress.show{display:flex}
+.bp-track{flex:1;height:8px;background:rgba(255,255,255,.18);border-radius:6px;overflow:hidden}
+.bp-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--red),var(--yellow),var(--green),var(--blue));transition:width .4s ease}
+.bp-lbl{color:#fff;font-size:clamp(11px,1.08vw,13.8px);font-weight:900;white-space:nowrap}
+
+/* BİTİŞ MODALI */
+#finish-overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,16,30,.62);backdrop-filter:blur(7px);z-index:120}
+#finish-overlay.open{display:flex}
+.finish-card{width:100%;max-width:580px;background:rgba(15,23,42,.92);border:3px solid var(--purple);border-radius:26px;padding:24px 22px;text-align:center;box-shadow:0 20px 55px rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;gap:12px;animation:popIn .3s ease}
+.finish-card h2{font-size:clamp(22px,2.6vw,32px);font-weight:900;color:#fde047}
+.finish-dest-pill{background:linear-gradient(90deg,rgba(0,184,107,.35),rgba(0,168,232,.35));border:2px solid #86efac;border-radius:16px;padding:7px 16px;font-size:clamp(14px,1.45vw,18px);font-weight:900;color:#fff}
+.finish-dest-desc{font-size:clamp(13.5px,1.3vw,16px);font-weight:600;color:#cbd5e1;line-height:1.4}
+.finish-stats{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.f-stat{background:rgba(124,58,237,.22);border:2px solid rgba(196,181,253,.55);border-radius:14px;padding:10px 6px;display:flex;flex-direction:column;gap:3px}
+.f-stat b{font-size:clamp(20px,2.2vw,28px);color:#38bdf8}.f-stat span{font-size:13px;font-weight:800;color:#e2e8f0}
+.f-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:4px}
+.btn-big{border:none;border-radius:14px;padding:11px 22px;font-size:clamp(15px,1.5vw,19px);font-weight:900;color:#fff;cursor:pointer}
+.btn-big.purple{background:linear-gradient(180deg,var(--purple-bright),var(--purple));box-shadow:0 4px 0 var(--purple-dark)}
+.btn-big.green{background:linear-gradient(180deg,#14d885,var(--green));box-shadow:0 4px 0 var(--green-dark)}
+
+#toast{position:fixed;top:64px;left:50%;transform:translateX(-50%) translateY(-20px);opacity:0;pointer-events:none;z-index:160;background:var(--red);border:2px solid #fff;color:#fff;padding:8px 20px;border-radius:24px;font-size:clamp(14.5px,1.45vw,18.5px);font-weight:900;box-shadow:0 8px 22px rgba(0,0,0,.4);transition:all .24s ease;text-align:center;max-width:90vw}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@keyframes popIn{0%{transform:scale(.9);opacity:.3}100%{transform:scale(1);opacity:1}}
+@keyframes slideUp{0%{transform:translateY(26px);opacity:.2}100%{transform:translateY(0);opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes pulse{0%{transform:scale(1)}100%{transform:scale(1.05)}}
+
+@media(max-width:920px){
+  .quiz-body{grid-template-columns:156px 1fr}
+  .opts-grid{grid-template-columns:repeat(2,1fr);gap:6px}
+  .opt-btn{min-height:46px;padding:5px 7px}
+}
+@media(max-width:760px){
+  .top-hud{grid-template-columns:auto 1fr;row-gap:4px}
+  .creator-pill{grid-column:1/-1;grid-row:1}
+  .hud-left{grid-column:1;grid-row:2}
+  .hud-right{grid-column:2;grid-row:2;gap:3px}
+  .hud-btn{height:28px;padding:0 6px;font-size:11px}
+  .hud-chip{padding:2px 6px;font-size:11px}
+  .cam-seg{padding:2px 5px;font-size:10.5px}
+  .menu-grid{grid-template-columns:1fr}
+  #quiz-layer{padding:0 8px 40px}
+  .quiz-body{grid-template-columns:1fr;gap:5px}
+  .rect-preview{height:70px}
+  .q-text{text-align:center}
+}
+</style>
+</head>
+<body>
+<canvas id="gl-canvas"></canvas>
+<canvas id="fx-canvas"></canvas>
+<div class="watermark">@matejital_mt25 • Bekir DEMİREL</div>
+<canvas id="confetti-canvas"></canvas>
+
+<div class="top-stack">
+  <div class="top-hud">
+    <div class="hud-left">
+      <button class="hud-btn" id="btn-home" onclick="goMenu()" style="display:none">🏠 Menü</button>
+      <div class="hud-chip" id="hud-q-chip" style="display:none">🪂 <span id="hud-q">1/10</span></div>
+    </div>
+    <div class="creator-pill">
+      <span class="creator-name">Bekir DEMİREL</span>
+      <a class="creator-insta" href="https://instagram.com/matejital_mt25" target="_blank" rel="noopener noreferrer">@matejital_mt25 ✔</a>
+    </div>
+    <div class="hud-right">
+      <div class="cam-switch" title="Görünüm Modu Seç">
+        <button class="cam-seg fpv" id="hud-cam-fpv" onclick="setCamera('first')">👁️ 1.Şahıs</button>
+        <button class="cam-seg active" id="hud-cam-ext" onclick="setCamera('third')">🎥 Dıştan</button>
+      </div>
+      <div class="hud-chip">⭐ <span id="hud-score">0</span></div>
+      <button class="hud-btn" id="music-btn" title="Fon Müziğini Aç/Kapat">🎵</button>
+      <button class="hud-btn" id="sound-btn" title="Tüm Sesleri Aç/Kapat">🔊</button>
+    </div>
+  </div>
+  <div class="flight-banner" id="flight-banner" style="opacity:0">
+    <div class="f-pill" id="f-pill-zone">🏔️ Yüksek Zirve</div>
+    <div class="f-pill day" id="f-pill-time">☀️ Gündüz</div>
+    <div class="f-pill" id="f-pill-spd">⚡ 0 km/sa • ⛰️ 3200 m</div>
+    <button class="skip-btn" id="skip-btn" onclick="skipFlight()">⏩ Hızlandır</button>
+  </div>
+</div>
+
+<!-- AÇILIŞ EKRANI -->
+<div id="menu-overlay">
+  <div class="menu-card">
+    <div class="menu-badge">🪂 3D WINGSUIT • GERÇEKÇİ ALP VADİSİ</div>
+    <div class="menu-title">Dikdörtgenin Çevresi ve Alanı</div>
+    <div class="menu-sub">Pırıl pırıl güneşli zirveden bulutların üstünden atla! Dev taş kemerler, çam ormanları, şelaleler, mağaralar, akrobatik burgular ve gün dönümü eşliğinde hedefe iniş yap!</div>
+    <div class="menu-cam-row">
+      <span class="menu-cam-lbl">📷 Kamera Görünümü:</span>
+      <div class="cam-switch">
+        <button class="cam-seg fpv" id="menu-cam-fpv" onclick="setCamera('first')">👁️ 1. Şahıstan Görünüm</button>
+        <button class="cam-seg active" id="menu-cam-ext" onclick="setCamera('third')">🎥 Dıştan Görünüm</button>
+      </div>
+    </div>
+    <div class="menu-grid">
+      <button class="cat-btn c1" onclick="startGame(0)">
+        <span class="cat-emo">📐</span>
+        <span class="cat-name">Kenarları Verilen Dikdörtgenin Çevresi</span>
+        <span class="cat-meta">10 Soru • 🏕️ Hedef: Alp Zirve Kampı</span>
+      </button>
+      <button class="cat-btn c2" onclick="startGame(1)">
+        <span class="cat-emo">📏</span>
+        <span class="cat-name">Çevresi ve Bir Kenarı Verilen Dikdörtgenin İstenen Kenarı</span>
+        <span class="cat-meta">10 Soru • 🏰 Hedef: Alp Gözlem Kalesi</span>
+      </button>
+      <button class="cat-btn c3" onclick="startGame(2)">
+        <span class="cat-emo">🟩</span>
+        <span class="cat-name">Kenarları Verilen Dikdörtgenin Alanı</span>
+        <span class="cat-meta">10 Soru • 🏝️ Hedef: Turkuaz Göl İskelesi</span>
+      </button>
+      <button class="cat-btn c4" onclick="startGame(3)">
+        <span class="cat-emo">🔥</span>
+        <span class="cat-name">Alanı ve Bir Kenarı Verilen Dikdörtgenin Çevresi</span>
+        <span class="cat-meta">10 Soru • 🏟️ Hedef: Şampiyonlar Zirve Arenası</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ALT BUZLU CAM SORU PANELİ -->
+<div id="quiz-layer">
+  <div class="quiz-card" id="quiz-card">
+    <div class="quiz-head">
+      <span class="q-tag" id="q-cat-lbl">Kategori</span>
+      <span class="q-step-badge" id="q-num-lbl">Soru 1 / 10</span>
+    </div>
+    <div class="quiz-body">
+      <div class="rect-preview" id="rect-preview"></div>
+      <div class="quiz-right">
+        <div class="q-text" id="q-text">...</div>
+        <div class="opts-grid" id="opts-grid"></div>
+        <div class="ok-banner" id="ok-banner">
+          <div class="ok-banner-main" id="ok-banner-main">✅ Doğru!</div>
+          <div class="ok-banner-sub" id="ok-banner-sub">🪂 Uçuş başlıyor!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ALT İLERLEME -->
+<div class="bottom-progress" id="bottom-progress">
+  <span class="bp-lbl" id="bp-dest">🏁 Hedef:</span>
+  <div class="bp-track"><div class="bp-fill" id="bp-fill"></div></div>
+  <span class="bp-lbl" id="bp-txt">0 / 10</span>
+</div>
+
+<!-- BİTİŞ MODALI -->
+<div id="finish-overlay">
+  <div class="finish-card">
+    <div id="f-emo" style="font-size:54px;line-height:1">🏆🪂🏕️</div>
+    <h2>Hedefe Başarıyla İniş Yapıldı!</h2>
+    <div class="finish-dest-pill" id="f-dest-pill">🏕️ Alp Zirve Kampı</div>
+    <div class="finish-dest-desc" id="f-dest-desc">10 soruyu tamamlayıp paraşütünü açarak iniş pistine tam isabetle kondun!</div>
+    <div class="finish-stats">
+      <div class="f-stat"><b id="f-score">0</b><span>Toplam Puan</span></div>
+      <div class="f-stat"><b id="f-first">0/10</b><span>İlk Denemede</span></div>
+      <div class="f-stat"><b id="f-cat">10/10</b><span>Tamamlanan</span></div>
+    </div>
+    <div class="f-btns">
+      <button class="btn-big green" onclick="restartSame()">🔄 Aynı Bölüm</button>
+      <button class="btn-big purple" onclick="goMenu()">🏠 Başka Bölüm Seç</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast">Tekrar deneyiniz!</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const shuffle=a=>{const r=[...a];for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;};
+const lerp=(a,b,t)=>a+(b-a)*t;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const sCurve=t=>0.5-0.5*Math.cos(Math.PI*clamp(t,0,1));
+const smStep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+
+/* ==================== 4 BÖLÜMÜN ÖZEL VARIŞ NOKTALARI ==================== */
+const DESTINATIONS=[
+  {emo:'🏕️',name:'Alp Zirve Kampı',short:'🏕️ Zirve Kampı',desc:'Akrobatik uçuşun ardından paraşütünü açtın ve güneşli karlı dorukların eteğindeki Alp Zirve Kampı’na tam isabetle indin!'},
+  {emo:'🏰',name:'Alp Gözlem Kalesi',short:'🏰 Gözlem Kalesi',desc:'Dev taş kemerleri, şelaleleri ve mağaraları aşıp tarihî Alp Gözlem Kalesi avlusuna güvenle kondun!'},
+  {emo:'🏝️',name:'Turkuaz Göl İskelesi',short:'🏝️ Göl İskelesi',desc:'Şelalelerin döküldüğü zümrüt vadideki Turkuaz Göl İskelesi yüzer platformuna kusursuz iniş yaptın!'},
+  {emo:'🏟️',name:'Şampiyonlar Zirve Arenası',short:'🏟️ Zirve Arenası',desc:'Zafer takının altından süzülüp ışıklarla aydınlatılmış Şampiyonlar Zirve Arenası’na şampiyon olarak indin!'}
+];
+
+/* ==================== 4 KATEGORİ × 10 SORU BANKASI (İPUCUSUZ) ==================== */
+const CAT_NAMES=[
+  'Kenarları Verilen Dikdörtgenin Çevresi',
+  'Çevresi ve Bir Kenarı Verilen Dikdörtgenin İstenen Kenarı',
+  'Kenarları Verilen Dikdörtgenin Alanı',
+  'Alanı ve Bir Kenarı Verilen Dikdörtgenin Çevresi'
+];
+
+const Q0=[
+  [6,10,'cm',32,[16,24,60]],
+  [5,12,'cm',34,[17,29,60]],
+  [7,11,'cm',36,[18,29,77]],
+  [4,15,'m',38,[19,34,60]],
+  [8,14,'cm',44,[22,36,112]],
+  [9,16,'cm',50,[25,41,144]],
+  [3,13,'cm',32,[16,29,39]],
+  [11,18,'m',58,[29,47,198]],
+  [12,20,'cm',64,[32,52,240]],
+  [15,25,'cm',80,[40,65,375]]
+].map(([a,b,u,ans,wr])=>({
+  q:`Kısa kenarı ${a} ${u}, uzun kenarı ${b} ${u} olan dikdörtgenin çevresi kaç ${u}’dir?`,
+  ansText:`${ans} ${u}`,
+  opts:[{t:`${ans} ${u}`,ok:true},...wr.map(v=>({t:`${v} ${u}`,ok:false}))],
+  diag:{top:`${b} ${u}`,side:`${a} ${u}`,mid:`Ç = ?`,fill:false}
+}));
+
+const Q1=[
+  [28,6,'kısa','uzun','cm',8,[14,11,22]],
+  [36,11,'uzun','kısa','cm',7,[14,18,25]],
+  [40,8,'kısa','uzun','m',12,[16,20,32]],
+  [30,10,'uzun','kısa','cm',5,[10,15,20]],
+  [50,9,'kısa','uzun','cm',16,[25,32,41]],
+  [44,14,'uzun','kısa','cm',8,[15,22,30]],
+  [60,12,'kısa','uzun','m',18,[24,30,48]],
+  [24,9,'uzun','kısa','cm',3,[6,12,15]],
+  [56,13,'kısa','uzun','cm',15,[28,30,43]],
+  [70,22,'uzun','kısa','m',13,[26,35,48]]
+].map(([p,k,gType,aType,u,ans,wr])=>({
+  q:`Çevresi ${p} ${u} ve ${gType} kenarı ${k} ${u} olan dikdörtgenin ${aType} kenarı kaç ${u}’dir?`,
+  ansText:`${ans} ${u}`,
+  opts:[{t:`${ans} ${u}`,ok:true},...wr.map(v=>({t:`${v} ${u}`,ok:false}))],
+  diag:{top:gType==='uzun'?`${k} ${u}`:'? '+u,side:gType==='kısa'?`${k} ${u}`:'? '+u,mid:`Ç = ${p} ${u}`,fill:false}
+}));
+
+const Q2=[
+  [4,9,'cm',36,[26,13,40]],
+  [6,11,'cm',66,[34,17,60]],
+  [5,14,'m',70,[38,19,65]],
+  [7,12,'cm',84,[38,74,96]],
+  [8,15,'cm',120,[46,100,135]],
+  [9,13,'m',117,[44,108,126]],
+  [6,16,'cm',96,[44,86,102]],
+  [10,18,'cm',180,[56,160,200]],
+  [7,20,'m',140,[54,120,147]],
+  [12,14,'cm',168,[52,156,172]]
+].map(([a,b,u,ans,wr])=>({
+  q:`Kısa kenarı ${a} ${u}, uzun kenarı ${b} ${u} olan dikdörtgenin alanı kaç ${u}²’dir?`,
+  ansText:`${ans} ${u}²`,
+  opts:[{t:`${ans} ${u}²`,ok:true},...wr.map(v=>({t:`${v} ${u}²`,ok:false}))],
+  diag:{top:`${b} ${u}`,side:`${a} ${u}`,mid:`Alan = ?`,fill:true}
+}));
+
+const Q3=[
+  [32,4,'kısa','cm',24,[8,12,36]],
+  [45,5,'kısa','cm',28,[9,14,50]],
+  [60,12,'uzun','m',34,[17,24,48]],
+  [72,6,'kısa','cm',36,[12,18,42]],
+  [56,7,'kısa','cm',30,[8,15,40]],
+  [80,10,'uzun','m',36,[18,26,44]],
+  [96,8,'kısa','cm',40,[12,20,48]],
+  [54,9,'uzun','cm',30,[15,24,36]],
+  [110,11,'uzun','m',42,[21,32,52]],
+  [120,8,'kısa','cm',46,[15,23,54]]
+].map(([ar,k,gType,u,ans,wr])=>({
+  q:`Alanı ${ar} ${u}² ve ${gType} kenarı ${k} ${u} olan dikdörtgenin çevresi kaç ${u}’dir?`,
+  ansText:`${ans} ${u}`,
+  opts:[{t:`${ans} ${u}`,ok:true},...wr.map(v=>({t:`${v} ${u}`,ok:false}))],
+  diag:{top:gType==='uzun'?`${k} ${u}`:'',side:gType==='kısa'?`${k} ${u}`:'',mid:`A = ${ar} ${u}² | Ç = ?`,fill:true}
+}));
+
+const ALL_CATS=[Q0,Q1,Q2,Q3];
+
+function buildRectSVG(d){
+  return `<svg viewBox="0 0 210 112">
+    <defs><pattern id="dg" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0L0 0 0 12" fill="none" stroke="rgba(125,211,252,.28)" stroke-width="1"/></pattern></defs>
+    <rect x="44" y="26" width="144" height="70" rx="4" fill="${d.fill?'url(#dg)':'rgba(56,189,248,.16)'}" stroke="#38bdf8" stroke-width="3"/>
+    <rect x="44" y="26" width="144" height="70" rx="4" fill="${d.fill?'rgba(0,184,107,.16)':'none'}"/>
+    ${d.top?`<text x="116" y="19" text-anchor="middle" font-size="16" font-weight="900" fill="${d.top.includes('?')?'#fda4af':'#fde047'}">${d.top}</text>`:''}
+    ${d.side?`<text x="38" y="66" text-anchor="end" font-size="15.5" font-weight="900" fill="${d.side.includes('?')?'#fda4af':'#7dd3fc'}">${d.side}</text>`:''}
+    <text x="116" y="66" text-anchor="middle" font-size="${d.mid.length>12?13:16.5}" font-weight="900" fill="${d.mid.includes('?')?'#fde047':'#86efac'}">${d.mid}</text>
+  </svg>`;
+}
+
+/* ==================== GÖMÜLÜ WEB AUDIO SES & TATLI FON MÜZİĞİ MOTORU ==================== */
+let audioCtx=null,masterGain=null,windFilter=null,windGain=null,wfGain=null,musicGain=null,musicFilter=null;
+let soundOn=true,musicOn=true,noiseBuf=null,musicTimer=null,musicStep=0;
+
+const PROG_CHORDS=[
+  {pad:[261.63,329.63,392.00,493.88],bass:130.81,arp:[523.25,659.25,783.99,987.77,1174.66,783.99,659.25,587.33]},
+  {pad:[220.00,261.63,329.63,392.00],bass:110.00,arp:[440.00,523.25,659.25,783.99,987.77,659.25,523.25,493.88]},
+  {pad:[174.61,261.63,329.63,440.00],bass:174.61,arp:[523.25,659.25,880.00,659.25,1046.50,880.00,659.25,523.25]},
+  {pad:[196.00,293.66,329.63,493.88],bass:196.00,arp:[587.33,783.99,987.77,783.99,1174.66,987.77,783.99,659.25]}
+];
+
+function startBackgroundMusic(){
+  if(musicTimer)return;
+  musicTimer=setInterval(()=>{
+    if(!audioCtx||!soundOn||!musicOn||audioCtx.state!=='running')return;
+    const now=audioCtx.currentTime;
+    const ch=PROG_CHORDS[Math.floor(musicStep/8)%PROG_CHORDS.length];
+    const subStep=musicStep%8;
+    if(subStep===0){
+      ch.pad.forEach((f,idx)=>{
+        const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+        o.type='sine';o.frequency.setValueAtTime(f*(1+(idx-1.5)*0.0012),now);
+        g.gain.setValueAtTime(0.0005,now);g.gain.linearRampToValueAtTime(0.015,now+0.55);g.gain.exponentialRampToValueAtTime(0.0008,now+2.45);
+        o.connect(g);g.connect(musicFilter);o.start(now);o.stop(now+2.5);
+      });
+      const ob=audioCtx.createOscillator(),gb=audioCtx.createGain();
+      ob.type='sine';ob.frequency.setValueAtTime(ch.bass,now);
+      gb.gain.setValueAtTime(0.0008,now);gb.gain.linearRampToValueAtTime(0.026,now+0.25);gb.gain.exponentialRampToValueAtTime(0.0008,now+2.3);
+      ob.connect(gb);gb.connect(musicFilter);ob.start(now);ob.stop(now+2.35);
+    }
+    const note=ch.arp[subStep];
+    const o1=audioCtx.createOscillator(),o2=audioCtx.createOscillator(),ga=audioCtx.createGain(),g2=audioCtx.createGain();
+    o1.type='sine';o1.frequency.setValueAtTime(note,now);
+    o2.type='triangle';o2.frequency.setValueAtTime(note*2,now);g2.gain.value=0.14;
+    const accent=(subStep===0||subStep===4)?0.044:0.030;
+    ga.gain.setValueAtTime(0.0006,now);ga.gain.linearRampToValueAtTime(accent,now+0.028);ga.gain.exponentialRampToValueAtTime(0.0006,now+0.78);
+    o1.connect(ga);o2.connect(g2);g2.connect(ga);ga.connect(musicFilter);
+    o1.start(now);o2.start(now);o1.stop(now+0.82);o2.stop(now+0.82);
+    musicStep=(musicStep+1)%32;
+  },295);
+}
+
+function initAudio(){
+  if(!audioCtx){
+    audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+    masterGain=audioCtx.createGain();masterGain.gain.value=soundOn?1:0;masterGain.connect(audioCtx.destination);
+    musicFilter=audioCtx.createBiquadFilter();musicFilter.type='lowpass';musicFilter.frequency.value=1650;
+    musicGain=audioCtx.createGain();musicGain.gain.value=musicOn?0.85:0;
+    musicFilter.connect(musicGain);musicGain.connect(masterGain);
+
+    const len=audioCtx.sampleRate*3;
+    noiseBuf=audioCtx.createBuffer(1,len,audioCtx.sampleRate);
+    const ch=noiseBuf.getChannelData(0);let last=0;
+    for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+0.04*w)/1.04;ch[i]=last*3.4;}
+    const src=audioCtx.createBufferSource();src.buffer=noiseBuf;src.loop=true;
+    windFilter=audioCtx.createBiquadFilter();windFilter.type='bandpass';windFilter.frequency.value=480;windFilter.Q.value=1.2;
+    windGain=audioCtx.createGain();windGain.gain.value=0.14;
+    src.connect(windFilter);windFilter.connect(windGain);windGain.connect(masterGain);src.start();
+
+    const wfSrc=audioCtx.createBufferSource();wfSrc.buffer=noiseBuf;wfSrc.loop=true;
+    const wfF=audioCtx.createBiquadFilter();wfF.type='lowpass';wfF.frequency.value=1250;
+    wfGain=audioCtx.createGain();wfGain.gain.value=0.0;
+    wfSrc.connect(wfF);wfF.connect(wfGain);wfGain.connect(masterGain);wfSrc.start();
+    startBackgroundMusic();
+  }
+  if(audioCtx.state==='suspended')audioCtx.resume();
+}
+$('sound-btn').addEventListener('click',()=>{
+  initAudio();soundOn=!soundOn;
+  $('sound-btn').innerText=soundOn?'🔊':'🔇';
+  $('sound-btn').classList.toggle('muted',!soundOn);
+  if(masterGain)masterGain.gain.setTargetAtTime(soundOn?1:0,audioCtx.currentTime,0.05);
+});
+$('music-btn').addEventListener('click',()=>{
+  initAudio();musicOn=!musicOn;
+  $('music-btn').classList.toggle('muted',!musicOn);
+  if(musicGain)musicGain.gain.setTargetAtTime(musicOn?0.85:0,audioCtx.currentTime,0.12);
+});
+function updateFlightAudio(speed,inCave,inCloud,wfProx,inAcro,landed){
+  if(!audioCtx||!windFilter||!windGain)return;
+  const t=audioCtx.currentTime;
+  const fq=landed?260:(inCave?185:(inCloud?310:(390+Math.min(1450,speed*2300)+(inAcro?320:0)+Math.sin(t*0.9)*65)));
+  const gn=landed?0.05:(inCave?0.24:(0.10+Math.min(0.31,speed*0.50)+(inCloud?0.06:0)+(inAcro?0.05:0)));
+  windFilter.frequency.setTargetAtTime(fq,t,0.1);
+  windGain.gain.setTargetAtTime(gn,t,0.1);
+  if(wfGain)wfGain.gain.setTargetAtTime(inCave?0:(wfProx*0.26),t,0.15);
+  if(musicGain&&musicOn){
+    const duck=(inCave||wfProx>0.55||rockAlertTimer>0.1)?0.52:0.85;
+    musicGain.gain.setTargetAtTime(duck,t,0.22);
+  }
+}
+function playSound(t){
+  if(!soundOn)return;
+  try{
+    initAudio();const now=audioCtx.currentTime;
+    const tone=(w,f1,f2,d,v,off=0,lin=false)=>{
+      const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+      o.connect(g);g.connect(masterGain);o.type=w;o.frequency.setValueAtTime(f1,now+off);
+      if(f2)lin?o.frequency.linearRampToValueAtTime(f2,now+off+d):o.frequency.exponentialRampToValueAtTime(f2,now+off+d);
+      g.gain.setValueAtTime(v,now+off);g.gain.exponentialRampToValueAtTime(.008,now+off+d+.02);
+      o.start(now+off);o.stop(now+off+d+.03);
+    };
+    if(t==='fanfare')[523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>tone('triangle',f,0,.28,.2,i*.07));
+    else if(t==='victory')[523.25,659.25,783.99,1046.5,1318.5,1567.98].forEach((f,i)=>tone('triangle',f,0,.38,.22,i*.085));
+    else if(t==='wrong')tone('sawtooth',200,120,.25,.18,0,true);
+    else if(t==='tick')tone('sine',560,860,.04,.09);
+    else if(t==='jump'||t==='whoosh'||t==='acro'){
+      const s=audioCtx.createBufferSource();s.buffer=noiseBuf;
+      const f=audioCtx.createBiquadFilter();f.type='bandpass';
+      f.frequency.setValueAtTime(t==='acro'?360:280,now);f.frequency.exponentialRampToValueAtTime(t==='acro'?1950:1500,now+0.36);f.frequency.exponentialRampToValueAtTime(340,now+0.9);f.Q.value=t==='acro'?1.6:1.2;
+      const g=audioCtx.createGain();g.gain.setValueAtTime(0.02,now);g.gain.linearRampToValueAtTime(0.32,now+0.3);g.gain.exponentialRampToValueAtTime(0.01,now+0.95);
+      s.connect(f);f.connect(g);g.connect(masterGain);s.start(now);s.stop(now+1.0);
+    }else if(t==='chute'){
+      const s=audioCtx.createBufferSource();s.buffer=noiseBuf;
+      const f=audioCtx.createBiquadFilter();f.type='bandpass';f.frequency.setValueAtTime(900,now);f.frequency.exponentialRampToValueAtTime(180,now+0.65);f.Q.value=0.9;
+      const g=audioCtx.createGain();g.gain.setValueAtTime(0.02,now);g.gain.linearRampToValueAtTime(0.38,now+0.09);g.gain.exponentialRampToValueAtTime(0.01,now+0.72);
+      s.connect(f);f.connect(g);g.connect(masterGain);s.start(now);s.stop(now+0.76);
+      tone('triangle',160,62,0.18,0.22,0.04);
+    }else if(t==='land'){
+      tone('sine',110,45,0.22,0.26,0);
+      [523.25,659.25,783.99,1046.5,1318.5,1567.98].forEach((f,i)=>tone('triangle',f,0,.42,.22,0.12+i*.08));
+    }else if(t==='leaves'){
+      const s=audioCtx.createBufferSource();s.buffer=noiseBuf;
+      const f=audioCtx.createBiquadFilter();f.type='highpass';f.frequency.setValueAtTime(1400,now);
+      const g=audioCtx.createGain();g.gain.setValueAtTime(0.02,now);g.gain.linearRampToValueAtTime(0.24,now+0.12);g.gain.exponentialRampToValueAtTime(0.01,now+0.55);
+      s.connect(f);f.connect(g);g.connect(masterGain);s.start(now);s.stop(now+0.6);
+    }else if(t==='cave'){
+      const s=audioCtx.createBufferSource();s.buffer=noiseBuf;
+      const f=audioCtx.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(160,now);
+      const g=audioCtx.createGain();g.gain.setValueAtTime(0.01,now);g.gain.linearRampToValueAtTime(0.30,now+0.35);g.gain.exponentialRampToValueAtTime(0.01,now+1.3);
+      s.connect(f);f.connect(g);g.connect(masterGain);s.start(now);s.stop(now+1.35);
+    }else if(t==='rockfall'){
+      const s=audioCtx.createBufferSource();s.buffer=noiseBuf;
+      const f=audioCtx.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(240,now);f.frequency.linearRampToValueAtTime(110,now+1.7);
+      const g=audioCtx.createGain();g.gain.setValueAtTime(0.02,now);g.gain.linearRampToValueAtTime(0.34,now+0.25);g.gain.exponentialRampToValueAtTime(0.01,now+1.8);
+      s.connect(f);f.connect(g);g.connect(masterGain);s.start(now);s.stop(now+1.9);
+      [0.05,0.22,0.48,0.82,1.15].forEach((off,i)=>tone('triangle',145-i*12,55,0.12,0.14,off));
+    }else if(t==='eagle'){
+      tone('sine',2200,1550,.22,.08,0,true);tone('sine',2100,1450,.26,.07,.28,true);
+    }
+  }catch(e){}
+}
+
+/* ==================== FOTOGERÇEKÇİ DOKULU 3D WEBGL MOTORU (REFERANS GÖRSEL STİLİ) ==================== */
+const glCanvas=$('gl-canvas'),fxCanvas=$('fx-canvas'),fxCtx=fxCanvas.getContext('2d');
+let gl=null,skyProg=null,meshProg=null,treeProg=null,waterProg=null,cloudProg=null;
+let texRock=null,texGrass=null,texPine=null,texCloud=null,texWater=null;
+let W=innerWidth,H=innerHeight;
+
+function hash2(ix,iz){
+  let n=Math.sin(ix*127.1+iz*311.7)*43758.5453123;
+  return n-Math.floor(n);
+}
+function noise2D(x,z){
+  const ix=Math.floor(x),iz=Math.floor(z),fx=x-ix,fz=z-iz;
+  const ux=fx*fx*(3-2*fx),uz=fz*fz*(3-2*fz);
+  return lerp(lerp(hash2(ix,iz),hash2(ix+1,iz),ux),lerp(hash2(ix,iz+1),hash2(ix+1,iz+1),ux),uz);
+}
+function fbm2D(x,z){
+  let v=0,a=0.5,f=1;
+  for(let i=0;i<4;i++){v+=a*noise2D(x*f,z*f);f*=2.05;a*=0.5;}
+  return v;
+}
+function ridged2D(x,z){
+  let v=0,a=0.52,f=1;
+  for(let i=0;i<4;i++){const n=1-Math.abs(noise2D(x*f,z*f)*2-1);v+=a*n*n;f*=2.04;a*=0.5;}
+  return v;
+}
+
+const sub=(a,b)=>({x:a.x-b.x,y:a.y-b.y,z:a.z-b.z});
+const dot=(a,b)=>a.x*b.x+a.y*b.y+a.z*b.z;
+const cross=(a,b)=>({x:a.y*b.z-a.z*b.y,y:a.z*b.x-a.x*b.z,z:a.x*b.y-a.y*b.x});
+const norm=v=>{const l=Math.hypot(v.x,v.y,v.z)||1;return{x:v.x/l,y:v.y/l,z:v.z/l};};
+
+// GENİŞ, GÖRKEŞMLİ ALP VADİSİ ROTASI
+function pathPtZ(z){
+  const x=Math.sin(z*0.016)*26.0+Math.cos(z*0.008)*14.0+Math.sin(z*0.035)*3.8;
+  const dive=46.0*Math.exp(-z*0.013);
+  const y=26.0+dive+Math.sin(z*0.015)*6.2+Math.cos(z*0.030)*2.2;
+  return{x,y,z};
+}
+const DEST_Z=1032.0;
+const DEST_PT=pathPtZ(DEST_Z);
+const DEST_PAD_Y=DEST_PT.y-14.0;
+
+function pathPt(s){
+  const z=s*100.0;
+  const p=pathPtZ(z);
+  if(s>9.86){
+    const lt=sCurve((s-9.86)/0.46);
+    p.x=lerp(p.x,DEST_PT.x,lt);
+    p.y=lerp(p.y,DEST_PAD_Y+2.2,lt);
+  }
+  return p;
+}
+
+function getTerrainY(x,z){
+  const pc=pathPtZ(z);
+  const adx=Math.abs(x-pc.x);
+  const basinOpen=smStep(975,1012,z)*(1-smStep(1090,1150,z));
+  const backPeak=smStep(1082,1165,z)*(65+ridged2D(x*0.014,z*0.014)*78);
+
+  const squeeze=0.84+0.24*(0.5+0.5*Math.sin(z*0.018));
+  const riverCut=(1-smStep(2.0,7.5,adx))*2.4*(1-basinOpen);
+  const floorY=pc.y-17.5-riverCut;
+  // Basamaklı kaya terasları + görkemli yüksek Alp zirveleri!
+  const wallRise=(smStep(14*squeeze,58*squeeze,adx)*44+smStep(46,180,adx)*118)*(1-basinOpen*0.78);
+  const peaks=ridged2D(x*0.012,z*0.012)*(12+smStep(16,90,adx)*94)*(1-basinOpen*0.60);
+  const terrace=Math.sin((wallRise+peaks)*0.16)*1.6*smStep(16,52,adx)*(1-basinOpen);
+  const detail=fbm2D(x*0.044,z*0.044)*(3.5+smStep(14,55,adx)*11.5)*(1-basinOpen*0.7);
+  const launchCliff=(1-smStep(2,20,z))*(1-smStep(6,24,adx))*12.0;
+
+  let h=floorY+wallRise+peaks+terrace+detail+launchCliff+backPeak;
+  const dDest=Math.hypot(x-DEST_PT.x,z-DEST_Z);
+  const padFlat=1-smStep(18,48,dDest);
+  h=lerp(h,DEST_PAD_Y,padFlat);
+  return h;
+}
+
+function getAcrobatics(s){
+  const PI=Math.PI,TAU=PI*2;
+  const rollWin=(a,b,turns,lbl)=>(s>a&&s<b)?{roll:turns*TAU*sCurve((s-a)/(b-a)),active:true,lbl}:null;
+  const invWin=(a,b,c,d,lbl)=>{
+    if(s>a&&s<d){
+      if(s<b)return{roll:PI*sCurve((s-a)/(b-a)),active:true,lbl};
+      if(s<=c)return{roll:PI,active:true,lbl};
+      return{roll:PI+PI*sCurve((s-c)/(d-c)),active:true,lbl};
+    }
+    return null;
+  };
+  return rollWin(0.36,0.78, 1,'🌀 360° BULUT BURGUSU!')
+      || rollWin(1.30,1.74,-1,'🌀 ŞELALE ÜSTÜ 360° TONO!')
+      || invWin (2.18,2.34,2.72,2.88,'🙃 BAŞ AŞAĞI KAYA KEMERİ!')
+      || rollWin(3.32,3.74, 1,'🍃 YAPRAKLARDA 360° BURGU!')
+      || rollWin(4.26,4.78,-1,'⚡ SİVRİ KAYALARDA 360° SLALOM!')
+      || rollWin(5.40,5.84, 1,'💎 MAĞARA İÇİ 360° BURGU!')
+      || rollWin(6.36,6.88, 2,'🌌 720° ÇİFTE AKROBASİ!')
+      || invWin (7.16,7.30,7.74,7.88,'🙃 İKİZ KEMERDE TERS SÜZÜLÜŞ!')
+      || rollWin(8.30,8.76,-1,'🌊 ŞELALE & ORMAN 360° TONO!')
+      || rollWin(9.26,9.64, 1,'🏆 ZAFER 360° BURGUSU!')
+      || {roll:0,active:false,lbl:''};
+}
+
+function pathFrame(s,camRollShare=1.0){
+  const p0=pathPt(s),p1=pathPt(s+0.02),p2=pathPt(s+0.06);
+  let F=norm(sub(p1,p0));
+  if(s>9.92){
+    const lt=sCurve((s-9.92)/0.40);
+    const flatF=norm({x:DEST_PT.x-p0.x,y:-0.10*(1-lt),z:Math.max(4,DEST_Z+10-p0.z)});
+    F=norm({x:lerp(F.x,flatF.x,lt),y:lerp(F.y,flatF.y,lt),z:lerp(F.z,flatF.z,lt)});
+  }
+  const F2=norm(sub(p2,p1));
+  const r0=norm(cross({x:0,y:1,z:0},F));
+  const bankDecay=s>9.86?Math.max(0,1-(s-9.86)/0.25):1;
+  const bank=clamp(dot(sub(F2,F),r0)*14.0,-0.65,0.65)*bankDecay;
+  const acro=getAcrobatics(s);
+  const camRoll=bank+acro.roll*camRollShare;
+  const u0=cross(F,r0),c=Math.cos(camRoll),sn=Math.sin(camRoll);
+  const R=norm({x:r0.x*c+u0.x*sn,y:r0.y*c+u0.y*sn,z:r0.z*c+u0.z*sn});
+  const U=norm(cross(F,R));
+  return{p:p0,F,R,U,bank,acro,camRoll};
+}
+
+const CAVE_ZONES=[{s0:5.24,s1:6.32},{s0:9.10,s1:9.66}];
+const CLOUD_ZONES=[{s0:0.24,s1:0.86},{s0:6.44,s1:6.92}];
+const LEAF_ZONES=[{s0:3.16,s1:3.88},{s0:8.14,s1:8.86}];
+const ARCH_Z=[236,288,465,738,788,982];
+const BRIDGE_Z=[164,394,846];
+const inZone=(s,zs)=>zs.some(z=>s>=z.s0&&s<=z.s1);
+
+/* ==================== YÜKSEK ÇÖZÜNÜRLÜKLÜ PROSEDÜREL DOKU ÜRETİCİLERİ (0 HARİCİ DOSYA) ==================== */
+function uploadTex(canvas,wrapClamp=false){
+  const tex=gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D,tex);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,canvas);
+  const wm=wrapClamp?gl.CLAMP_TO_EDGE:gl.REPEAT;
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,wm);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,wm);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  return tex;
+}
+
+// 1) GERÇEKÇİ GRANİT / KİREÇTAŞI ALP KAYASI DOKUSU (256x256 seamless)
+function createRockTexture(){
+  const c=document.createElement('canvas');c.width=256;c.height=256;
+  const g=c.getContext('2d');
+  g.fillStyle='#807d76';g.fillRect(0,0,256,256);
+  // Katmanlı kaya şeritleri (strata)
+  for(let y=0;y<256;y+=4){
+    const v=Math.round(108+Math.sin(y*0.09)*22+Math.cos(y*0.23)*14);
+    g.fillStyle=`rgba(${v+5},${v+2},${v-4},0.48)`;
+    g.fillRect(0,y,256,5);
+  }
+  // Doğal kırık kaya fasetleri (3x3 tile ile kusursuz kesintisiz!)
+  let sd=101;
+  const r=()=>{sd=(sd*16807)%2147483647;return(sd-1)/2147483646;};
+  for(let i=0;i<240;i++){
+    const bx=r()*256,by=r()*256,rw=10+r()*26,rh=6+r()*18,ang=(r()-0.5)*0.5;
+    const tone=Math.round(78+r()*92);
+    const warm=Math.round((r()-0.4)*14);
+    for(let ox=-256;ox<=256;ox+=256)for(let oy=-256;oy<=256;oy+=256){
+      const px=bx+ox,py=by+oy;
+      if(px<-40||px>296||py<-40||py>296)continue;
+      g.save();g.translate(px,py);g.rotate(ang);
+      g.fillStyle=`rgba(${tone+warm},${tone+Math.round(warm*0.6)},${tone-4},0.56)`;
+      g.beginPath();g.moveTo(-rw/2,-rh/2);g.lineTo(rw/2,-rh*0.35);g.lineTo(rw*0.42,rh/2);g.lineTo(-rw*0.45,rh*0.4);g.closePath();g.fill();
+      g.strokeStyle='rgba(36,38,42,0.42)';g.lineWidth=1.1;g.stroke();
+      g.restore();
+    }
+  }
+  // Koyu taş çatlakları ve ince mineral taneleri
+  for(let i=0;i<90;i++){
+    const x=r()*256,y=r()*256,len=14+r()*36;
+    g.strokeStyle='rgba(32,34,38,0.48)';g.lineWidth=1+r()*1.2;
+    g.beginPath();g.moveTo(x,y);g.lineTo(x+(r()-0.5)*len,y+(r()-0.2)*len*0.5);g.stroke();
+  }
+  for(let i=0;i<600;i++){
+    const v=r()>0.5?215:48;
+    g.fillStyle=`rgba(${v},${v},${v-6},0.16)`;
+    g.fillRect(r()*256,r()*256,2,2);
+  }
+  return uploadTex(c,false);
+}
+
+// 2) GERÇEKÇİ ALP ÇAYIRI & YOSUN DOKUSU (256x256 seamless)
+function createGrassTexture(){
+  const c=document.createElement('canvas');c.width=256;c.height=256;
+  const g=c.getContext('2d');
+  g.fillStyle='#4f6d31';g.fillRect(0,0,256,256);
+  let sd=209;
+  const r=()=>{sd=(sd*16807)%2147483647;return(sd-1)/2147483646;};
+  // Doğal güneşli/gölgeli çayır lekeleri ve toprak geçişleri
+  const pal=['rgba(112,140,56,0.34)','rgba(54,84,34,0.36)','rgba(86,112,48,0.34)','rgba(118,108,78,0.22)','rgba(38,64,28,0.32)'];
+  for(let i=0;i<160;i++){
+    const bx=r()*256,by=r()*256,rad=12+r()*28,col=pal[i%pal.length];
+    for(let ox=-256;ox<=256;ox+=256)for(let oy=-256;oy<=256;oy+=256){
+      const px=bx+ox,py=by+oy;
+      if(px<-45||px>301||py<-45||py>301)continue;
+      g.fillStyle=col;g.beginPath();g.arc(px,py,rad,0,Math.PI*2);g.fill();
+    }
+  }
+  // 950 ince ot tutamı
+  for(let i=0;i<950;i++){
+    const x=r()*256,y=r()*256;
+    g.strokeStyle=r()>0.45?'rgba(138,168,72,0.35)':'rgba(32,56,22,0.40)';
+    g.lineWidth=1.1;
+    g.beginPath();g.moveTo(x,y);g.lineTo(x+(r()-0.5)*5,y-3-r()*6);g.stroke();
+  }
+  return uploadTex(c,false);
+}
+
+// 3) FOTOGERÇEKÇİ ALP ÇAM / LADİN AĞACI SPRITE DOKUSU (256x256 RGBA)
+function createPineTexture(){
+  const c=document.createElement('canvas');c.width=256;c.height=256;
+  const g=c.getContext('2d');
+  g.clearRect(0,0,256,256);
+  // Gerçekçi kahverengi gövde
+  const trG=g.createLinearGradient(118,0,138,0);
+  trG.addColorStop(0,'#2b1b11');trG.addColorStop(0.5,'#573924');trG.addColorStop(1,'#24160d');
+  g.fillStyle=trG;g.fillRect(118,175,20,76);
+
+  let sd=317;
+  const r=()=>{sd=(sd*16807)%2147483647;return(sd-1)/2147483646;};
+  // Alttan tepeye 22 katmanlı sarkık iğne yapraklı çam dalları!
+  for(let layer=0;layer<22;layer++){
+    const t=layer/21; // 0 alt -> 1 sivri tepe
+    const y=216-t*196;
+    const maxW=(1-Math.pow(t,0.88))*98+8;
+    const branches=Math.max(4,Math.round((1-t)*15+5));
+    for(let b=0;b<branches;b++){
+      const u=(b/(branches-1))*2-1;
+      const bx=128+u*maxW*(0.82+r()*0.28);
+      const by=y+Math.abs(u)*14+(r()-0.5)*9;
+      const brLen=14+(1-t)*24;
+      // Alt koyu gölge iğneleri
+      g.strokeStyle='#102916';g.lineWidth=5+(1-t)*4;g.lineCap='round';
+      g.beginPath();g.moveTo(128,y-5);g.quadraticCurveTo((128+bx)*0.5,y+2,bx,by+4);g.stroke();
+      // Orta zengin çam yeşili
+      g.strokeStyle=r()>0.4?'#1f4724':'#28572b';g.lineWidth=3.8+(1-t)*3.2;
+      g.beginPath();g.moveTo(128,y-6);g.quadraticCurveTo((128+bx)*0.5,y,bx,by+1);g.stroke();
+      // Güneş alan üst iğne uçları
+      if(u<0.35||r()>0.4){
+        g.strokeStyle='#4a7836';g.lineWidth=2.0+(1-t)*1.8;
+        g.beginPath();g.moveTo(lerp(128,bx,0.45),lerp(y-5,by,0.45));g.lineTo(bx,by-1);g.stroke();
+      }
+      // İnce yaprak püskülleri
+      for(let n=0;n<4;n++){
+        const nx=lerp(128,bx,0.4+n*0.18),ny=lerp(y-4,by,0.4+n*0.18);
+        g.fillStyle=n%2===0?'#1b3f1f':'#3b692c';
+        g.beginPath();g.ellipse(nx,ny,brLen*0.26,4.2,(r()-0.5)*0.9,0,Math.PI*2);g.fill();
+      }
+    }
+  }
+  return uploadTex(c,true);
+}
+
+// 4) PAMUKSU VOLÜMETRİK BULUT & VADİ SİSİ DOKUSU (256x256 RGBA)
+function createCloudTexture(){
+  const c=document.createElement('canvas');c.width=256;c.height=256;
+  const g=c.getContext('2d');
+  g.clearRect(0,0,256,256);
+  const puffs=[
+    [128,134,82,0.52,'240,246,252'],[88,142,60,0.48,'228,238,248'],[170,144,62,0.48,'228,238,248'],
+    [110,108,64,0.58,'255,255,255'],[152,114,56,0.55,'255,255,255'],[128,124,68,0.62,'255,255,255'],
+    [64,152,44,0.36,'220,234,246'],[192,152,44,0.36,'220,234,246']
+  ];
+  for(const [x,y,r,a,rgb] of puffs){
+    const rg=g.createRadialGradient(x,y-r*0.15,r*0.08,x,y,r);
+    rg.addColorStop(0,`rgba(${rgb},${a})`);
+    rg.addColorStop(0.55,`rgba(${rgb},${a*0.55})`);
+    rg.addColorStop(1,`rgba(${rgb},0)`);
+    g.fillStyle=rg;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();
+  }
+  return uploadTex(c,true);
+}
+
+// 5) KÖPÜKLÜ ŞELALE DOKUSU (128x256 RGBA)
+function createWaterfallTexture(){
+  const c=document.createElement('canvas');c.width=128;c.height=256;
+  const g=c.getContext('2d');
+  g.clearRect(0,0,128,256);
+  const bg=g.createLinearGradient(0,0,128,0);
+  bg.addColorStop(0,'rgba(220,242,255,0)');bg.addColorStop(0.2,'rgba(210,238,252,0.72)');
+  bg.addColorStop(0.5,'rgba(248,252,255,0.92)');bg.addColorStop(0.8,'rgba(210,238,252,0.72)');bg.addColorStop(1,'rgba(220,242,255,0)');
+  g.fillStyle=bg;g.fillRect(0,0,128,256);
+  let sd=419;const r=()=>{sd=(sd*16807)%2147483647;return(sd-1)/2147483646;};
+  for(let i=0;i<110;i++){
+    const x=18+r()*92,y=r()*256,len=28+r()*72;
+    g.strokeStyle=r()>0.3?'rgba(255,255,255,0.85)':'rgba(170,224,248,0.65)';
+    g.lineWidth=2+r()*4;g.lineCap='round';
+    g.beginPath();g.moveTo(x,y);g.lineTo(x+(r()-0.5)*4,y+len);g.stroke();
+    if(y+len>256){g.beginPath();g.moveTo(x,y-256);g.lineTo(x,y+len-256);g.stroke();}
+  }
+  return uploadTex(c,false);
+}
+
+/* ==================== WEBGL SHADER PROGRAMLARI ==================== */
+const SKY_VS=`attribute vec2 aPos;varying vec2 vNdc;void main(){vNdc=aPos;gl_Position=vec4(aPos,0.9999,1.0);}`;
+const SKY_FS=`
+precision highp float;
+varying vec2 vNdc;
+uniform float uTime, uDayPhase, uFx, uFy, uCyShift;
+uniform vec3 uCamF, uCamR, uCamU;
+
+float h21(vec2 p){
+  vec3 p3=fract(vec3(p.xyx)*0.1031);
+  p3+=dot(p3,p3.yzx+33.33);
+  return fract((p3.x+p3.y)*p3.z);
+}
+float n2(vec2 p){
+  vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
+  return mix(mix(h21(i),h21(i+vec2(1.0,0.0)),f.x),mix(h21(i+vec2(0.0,1.0)),h21(i+vec2(1.0,1.0)),f.x),f.y);
+}
+float fbm(vec2 p){
+  float v=0.0,a=0.5;
+  for(int i=0;i<4;i++){v+=a*n2(p);p=mat2(0.8,0.6,-0.6,0.8)*p*2.02;a*=0.5;}
+  return v;
+}
+void main(){
+  vec3 rd=normalize(uCamF + uCamR*(vNdc.x/uFx) + uCamU*((vNdc.y-uCyShift)/uFy));
+  float ang=uDayPhase*6.2831853;
+  float se=cos(ang);
+  float dayF=smoothstep(-0.08,0.38,se);
+  float ngtF=1.0-smoothstep(-0.34,0.05,se);
+  float warmF=clamp(1.0-dayF-ngtF+exp(-pow((se-0.04)/0.24,2.0))*0.85,0.0,1.0);
+  float ws=dayF+warmF+ngtF+0.001;dayF/=ws;warmF/=ws;ngtF/=ws;
+
+  vec3 skySun=normalize(vec3(sin(ang)*0.72+0.30,max(-0.10,se*0.62+0.26),0.58));
+  vec3 skyMoon=normalize(vec3(-sin(ang)*0.60-0.22,max(0.22,-se*0.58+0.26),0.60));
+
+  float y=clamp(rd.y,0.0,1.0);
+  vec3 dSky=mix(vec3(0.68,0.89,0.99),vec3(0.14,0.48,0.88),pow(y+0.001,0.52));
+  vec3 wSky=mix(vec3(1.0,0.74,0.38),mix(vec3(0.92,0.44,0.34),vec3(0.24,0.18,0.56),smoothstep(0.12,0.65,y)),pow(y+0.001,0.46));
+  vec3 nSky=mix(vec3(0.08,0.16,0.34),vec3(0.02,0.05,0.16),pow(y+0.001,0.55));
+  vec3 col=dSky*dayF+wSky*warmF+nSky*ngtF;
+
+  float sAmt=max(dot(rd,skySun),0.0);
+  float sVis=clamp(1.0-ngtF*1.15,0.0,1.0);
+  col+=mix(vec3(1.0,0.97,0.88),vec3(1.0,0.58,0.24),warmF)*pow(sAmt,8.0)*(0.30+0.36*warmF)*sVis;
+  col+=vec3(1.0,0.99,0.94)*pow(sAmt,190.0)*1.6*sVis;
+
+  if(ngtF>0.05 && rd.y>0.02){
+    vec2 su=floor(rd.xz/(rd.y+0.18)*115.0);
+    float st=h21(su);
+    float tw=0.6+0.4*sin(uTime*3.0+st*40.0);
+    col+=vec3(0.95,0.98,1.0)*smoothstep(0.991,0.999,st)*smoothstep(0.04,0.25,rd.y)*tw*ngtF*1.4;
+    float mAmt=max(dot(rd,skyMoon),0.0);
+    col+=vec3(0.75,0.88,1.0)*pow(mAmt,14.0)*0.25*ngtF;
+    col+=vec3(1.0,0.99,0.92)*smoothstep(0.9982,0.9994,mAmt)*1.6*ngtF;
+    vec2 au=rd.xz/(rd.y+0.22);
+    float aw=sin(au.x*2.2+uTime*0.35+fbm(au*1.3)*3.0);
+    float ab=smoothstep(0.55,0.98,aw)*smoothstep(0.08,0.35,rd.y)*(1.0-smoothstep(0.32,0.78,rd.y));
+    col+=mix(vec3(0.08,0.92,0.62),vec3(0.58,0.32,0.98),0.5+0.5*sin(au.x*1.5+uTime*0.2))*ab*ngtF*0.42;
+  }
+  if(rd.y>0.03){
+    vec2 cuv=rd.xz/(rd.y+0.20)*0.62+vec2(uTime*0.009,uTime*0.004);
+    float cl=smoothstep(0.48,0.80,fbm(cuv*1.3));
+    vec3 cc=vec3(1.0,0.99,0.98)*dayF+vec3(1.0,0.82,0.64)*warmF+vec3(0.28,0.38,0.56)*ngtF;
+    col=mix(col,cc,cl*smoothstep(0.03,0.22,rd.y)*0.72);
+  }
+  gl_FragColor=vec4(col,1.0);
+}`;
+
+// TRİPLANAR DOKULU KAYA + ÇAYIR + KAR + NEHİR MESH SHADERI!
+const MESH_VS=`
+attribute vec3 aPos;
+attribute vec3 aNorm;
+attribute vec4 aCol;
+uniform vec3 uCamPos, uCamF, uCamR, uCamU;
+uniform vec3 uObjOff;
+uniform float uObjScale, uObjRot;
+uniform float uFx, uFy, uCyShift;
+varying vec3 vWorldPos, vNorm;
+varying vec4 vCol;
+varying float vDist;
+
+void main(){
+  vec3 lp = aPos * uObjScale;
+  vec3 ln = aNorm;
+  if(uObjRot != 0.0){
+    float c=cos(uObjRot), s=sin(uObjRot);
+    lp = vec3(lp.x*c - lp.y*s, lp.x*s + lp.y*c, lp.z);
+    ln = vec3(ln.x*c - ln.y*s, ln.x*s + ln.y*c, ln.z);
+  }
+  vec3 wp = lp + uObjOff;
+  vec3 d = wp - uCamPos;
+  float vx = dot(d, uCamR);
+  float vy = dot(d, uCamU);
+  float vz = dot(d, uCamF);
+  float nearP = 0.6, farP = 520.0;
+  float clipZ = (vz * (farP + nearP) - 2.0 * farP * nearP) / (farP - nearP);
+  gl_Position = vec4(vx * uFx, vy * uFy + vz * uCyShift, clipZ, vz);
+  vWorldPos = wp;
+  vNorm = normalize(ln);
+  vCol = aCol;
+  vDist = vz;
+}`;
+
+const MESH_FS=`
+precision highp float;
+varying vec3 vWorldPos, vNorm;
+varying vec4 vCol;
+varying float vDist;
+uniform sampler2D uTexRock, uTexGrass;
+uniform vec3 uCamPos, uKeyDir, uKeyCol, uAmbCol, uFogCol;
+uniform float uTime, uFogRate, uLampPow, uDayF, uWarmF;
+
+void main(){
+  vec3 N = normalize(vNorm);
+  vec3 V = normalize(uCamPos - vWorldPos);
+  if(dot(N, V) < 0.0) N = -N;
+
+  // Kusursuz triplanar kaya dokusu (dik kayalık ve kemerlerde SIFIR uzama!)
+  vec3 tw = pow(abs(N), vec3(3.0));
+  tw /= (tw.x + tw.y + tw.z + 0.0001);
+  float rs = 0.042;
+  vec3 rockTex = texture2D(uTexRock, vWorldPos.xy * rs).rgb * tw.z
+               + texture2D(uTexRock, vWorldPos.xz * rs).rgb * tw.y
+               + texture2D(uTexRock, vWorldPos.yz * rs).rgb * tw.x;
+  vec3 grassTex = texture2D(uTexGrass, vWorldPos.xz * 0.052).rgb;
+
+  vec3 base = vCol.rgb;
+  float em = vCol.a;
+
+  float isWater = smoothstep(0.32, 0.58, base.b - base.r) * (1.0 - smoothstep(0.15, 0.35, em));
+  float isSnow  = smoothstep(0.84, 0.95, min(base.r, min(base.g, base.b))) * (1.0 - smoothstep(0.15, 0.35, em));
+  float isGreen = smoothstep(0.05, 0.18, base.g - max(base.r, base.b)) * (1.0 - isWater) * (1.0 - smoothstep(0.15, 0.35, em));
+  float isRock  = clamp(1.0 - isWater - isSnow - isGreen, 0.0, 1.0) * (1.0 - smoothstep(0.15, 0.35, em));
+
+  // Doğal kaya + yüksek yüzeylerde yosun/çimen geçişi
+  vec3 rockFinal = rockTex * (base * 1.48);
+  float ledgeMoss = smoothstep(0.58, 0.84, N.y) * (1.0 - smoothstep(46.0, 62.0, vWorldPos.y));
+  rockFinal = mix(rockFinal, grassTex * 0.95, ledgeMoss * 0.58);
+
+  // Doğal çayır (dokulu, canlı ama asla neon değil!)
+  vec3 grassFinal = mix(grassTex, grassTex * (base * 2.15), 0.38);
+
+  // Parlak Alp karı (hafif kaya kıvrımı dokusuyla)
+  vec3 snowFinal = base * (0.90 + 0.14 * rockTex.r);
+
+  // Hareketli köpüklü Alp nehri / gölü
+  float wv = 0.5 + 0.5 * sin(vWorldPos.z * 0.85 - uTime * 4.8 + rockTex.r * 5.0);
+  vec3 waterFinal = mix(vec3(0.08, 0.44, 0.60), vec3(0.20, 0.66, 0.78), wv * 0.6 + rockTex.g * 0.4);
+  waterFinal = mix(waterFinal, vec3(0.94, 0.98, 1.0), smoothstep(0.76, 0.92, wv * rockTex.r + 0.18) * 0.6);
+
+  vec3 albedo = base;
+  albedo = mix(albedo, rockFinal, isRock);
+  albedo = mix(albedo, grassFinal, isGreen);
+  albedo = mix(albedo, snowFinal, isSnow);
+  albedo = mix(albedo, waterFinal, isWater);
+
+  // Doku tabanlı yüzey kabartma ışığı (gerçekçi kırık taş derinliği!)
+  float lum = dot(rockTex, vec3(0.33));
+  vec3 Nlit = normalize(N + vec3((lum - 0.5) * 0.55, (rockTex.g - 0.5) * 0.45, (rockTex.b - 0.5) * 0.45) * isRock);
+
+  float inCave = clamp(
+    smoothstep(520.0, 534.0, vWorldPos.z) * (1.0 - smoothstep(622.0, 636.0, vWorldPos.z)) +
+    smoothstep(906.0, 918.0, vWorldPos.z) * (1.0 - smoothstep(958.0, 970.0, vWorldPos.z)),
+    0.0, 1.0
+  );
+
+  float diff = max(dot(Nlit, uKeyDir), 0.0);
+  float wrapDiff = max(0.0, (dot(Nlit, uKeyDir) + 0.30) / 1.30);
+  float hemi = 0.48 + 0.52 * Nlit.y;
+  vec3 amb = mix(uAmbCol, vec3(0.11, 0.14, 0.24), inCave) * hemi;
+  vec3 direct = uKeyCol * mix(diff, wrapDiff, 0.28) * (1.0 - inCave * 0.84);
+
+  vec3 H = normalize(uKeyDir + V);
+  float spec = pow(max(dot(Nlit, H), 0.0), 28.0) * (isWater * 0.85 + isSnow * 0.25) * (1.0 - inCave);
+
+  float dCam = length(uCamPos - vWorldPos);
+  float lamp = max(dot(Nlit, V), 0.0) / (1.0 + dCam * dCam * 0.0020);
+  vec3 lampCol = vec3(1.0, 0.95, 0.82) * lamp * max(inCave * 1.55, uLampPow);
+
+  vec3 lit = albedo * (direct + amb) + vec3(1.0, 0.98, 0.92) * spec * (0.4 + 0.6 * uDayF + 0.5 * uWarmF) + lampCol * albedo + albedo * em * 1.25;
+
+  // Gerçekçi Alp mavi atmosfer derinliği
+  float fAmt = clamp(1.0 - exp(-max(0.0, vDist) * (uFogRate + inCave * 0.0045)), 0.0, 0.82);
+  vec3 fogC = mix(uFogCol, vec3(0.06, 0.08, 0.16), inCave);
+  gl_FragColor = vec4(clamp(mix(lit, fogC, fAmt), 0.0, 1.0), 1.0);
+}`;
+
+// FOTOGERÇEKÇİ ÇAM ORMANI & ŞELALE UV SHADERI
+const UV_VS=`
+attribute vec3 aPos;
+attribute vec2 aUv;
+attribute float aShade;
+uniform vec3 uCamPos, uCamF, uCamR, uCamU;
+uniform float uFx, uFy, uCyShift;
+varying vec2 vUv;
+varying float vDist, vShade;
+varying vec3 vWorldPos;
+
+void main(){
+  vec3 d = aPos - uCamPos;
+  float vx = dot(d, uCamR);
+  float vy = dot(d, uCamU);
+  float vz = dot(d, uCamF);
+  float nearP = 0.6, farP = 520.0;
+  float clipZ = (vz * (farP + nearP) - 2.0 * farP * nearP) / (farP - nearP);
+  gl_Position = vec4(vx * uFx, vy * uFy + vz * uCyShift, clipZ, vz);
+  vUv = aUv;
+  vDist = vz;
+  vShade = aShade;
+  vWorldPos = aPos;
+}`;
+
+const TREE_FS=`
+precision highp float;
+varying vec2 vUv;
+varying float vDist, vShade;
+varying vec3 vWorldPos;
+uniform sampler2D uTex;
+uniform vec3 uKeyCol, uAmbCol, uFogCol;
+uniform float uFogRate;
+
+void main(){
+  vec4 tex = texture2D(uTex, vUv);
+  if(tex.a < 0.42) discard;
+  vec3 lit = tex.rgb * (uKeyCol * (0.42 + 0.52 * vShade) + uAmbCol * 0.72);
+  float fAmt = clamp(1.0 - exp(-max(0.0, vDist) * uFogRate), 0.0, 0.82);
+  gl_FragColor = vec4(clamp(mix(lit, uFogCol, fAmt), 0.0, 1.0), 1.0);
+}`;
+
+const WATER_FS=`
+precision highp float;
+varying vec2 vUv;
+varying float vDist, vShade;
+varying vec3 vWorldPos;
+uniform sampler2D uTex;
+uniform float uTime, uFogRate;
+uniform vec3 uKeyCol, uFogCol;
+
+void main(){
+  vec2 uv1 = vec2(vUv.x, fract(vUv.y + uTime * 0.78));
+  vec2 uv2 = vec2(fract(vUv.x + 0.37), fract(vUv.y * 1.4 + uTime * 1.15));
+  vec4 t1 = texture2D(uTex, uv1);
+  vec4 t2 = texture2D(uTex, uv2);
+  float edge = smoothstep(0.0, 0.16, vUv.x) * (1.0 - smoothstep(0.84, 1.0, vUv.x));
+  float fadeTop = smoothstep(0.0, 0.12, 1.0 - vUv.y);
+  float alpha = clamp((t1.a * 0.75 + t2.a * 0.35) * edge * fadeTop, 0.0, 0.94);
+  if(alpha < 0.04) discard;
+  vec3 col = mix(t1.rgb, vec3(0.97, 0.99, 1.0), t2.r * 0.45 + smoothstep(0.72, 1.0, 1.0 - vUv.y) * 0.4);
+  col *= clamp(uKeyCol * 0.65 + vec3(0.42), 0.42, 1.18);
+  float fAmt = clamp(1.0 - exp(-max(0.0, vDist) * uFogRate), 0.0, 0.78);
+  gl_FragColor = vec4(mix(col, uFogCol, fAmt), alpha);
+}`;
+
+// KAMERAYA DÖNÜK YUMUŞAK 3D BULUT & VADİ SİSİ BİLLBOARD SHADERI!
+const CLOUD_VS=`
+attribute vec3 aCenter;
+attribute vec2 aCorner;
+attribute vec2 aSize; // x = yarıçap, y = temel şeffaflık
+uniform vec3 uCamPos, uCamF, uCamR, uCamU;
+uniform float uFx, uFy, uCyShift;
+varying vec2 vUv;
+varying float vDist, vAlpha;
+
+void main(){
+  vec3 wp = aCenter + uCamR * (aCorner.x * aSize.x * 1.55) + uCamU * (aCorner.y * aSize.x * 0.78);
+  vec3 d = wp - uCamPos;
+  float vx = dot(d, uCamR);
+  float vy = dot(d, uCamU);
+  float vz = dot(d, uCamF);
+  float nearP = 0.6, farP = 520.0;
+  float clipZ = (vz * (farP + nearP) - 2.0 * farP * nearP) / (farP - nearP);
+  gl_Position = vec4(vx * uFx, vy * uFy + vz * uCyShift, clipZ, vz);
+  vUv = aCorner * 0.5 + 0.5;
+  vDist = vz;
+  vAlpha = aSize.y;
+}`;
+
+const CLOUD_FS=`
+precision highp float;
+varying vec2 vUv;
+varying float vDist, vAlpha;
+uniform sampler2D uTex;
+uniform vec3 uKeyCol, uAmbCol, uFogCol;
+uniform float uFogRate;
+
+void main(){
+  vec4 t = texture2D(uTex, vUv);
+  if(t.a < 0.02) discard;
+  float nearFade = smoothstep(2.0, 16.0, vDist);
+  float farFade  = 1.0 - smoothstep(210.0, 380.0, vDist);
+  vec3 cCol = mix(uAmbCol * 1.15, vec3(1.0, 0.99, 0.97) * clamp(uKeyCol * 0.85 + vec3(0.24), 0.42, 1.18), vUv.y * 0.75 + 0.25);
+  float fAmt = clamp(1.0 - exp(-max(0.0, vDist) * uFogRate), 0.0, 0.65);
+  gl_FragColor = vec4(mix(cCol, uFogCol, fAmt), t.a * vAlpha * nearFade * farFade);
+}`;
+
+/* ==================== MESH BUILDER ==================== */
+function createBuilder(){
+  const pos=[],nrm=[],col=[],idx=[];
+  return{
+    pos,nrm,col,idx,
+    addVert(x,y,z,nx,ny,nz,r,g,b,e=0){
+      const id=pos.length/3;pos.push(x,y,z);nrm.push(nx,ny,nz);col.push(r,g,b,e);return id;
+    },
+    addTri(a,b,c){idx.push(a,b,c);},
+    addQuad(a,b,c,d){idx.push(a,b,c,a,c,d);},
+    addBox(cx,cy,cz,sx,sy,sz,r,g,b,e=0){
+      const hx=sx/2,hy=sy/2,hz=sz/2;
+      const faces=[
+        [[0,0,1], [[-hx,-hy,hz],[hx,-hy,hz],[hx,hy,hz],[-hx,hy,hz]]],
+        [[0,0,-1],[[hx,-hy,-hz],[-hx,-hy,-hz],[-hx,hy,-hz],[hx,hy,-hz]]],
+        [[1,0,0], [[hx,-hy,hz],[hx,-hy,-hz],[hx,hy,-hz],[hx,hy,hz]]],
+        [[-1,0,0],[[-hx,-hy,-hz],[-hx,-hy,hz],[-hx,hy,hz],[-hx,hy,-hz]]],
+        [[0,1,0], [[-hx,hy,hz],[hx,hy,hz],[hx,hy,-hz],[-hx,hy,-hz]]],
+        [[0,-1,0],[[-hx,-hy,-hz],[hx,-hy,-hz],[hx,-hy,hz],[-hx,-hy,hz]]]
+      ];
+      for(const [n,pts] of faces){
+        const ids=pts.map(p=>this.addVert(cx+p[0],cy+p[1],cz+p[2],n[0],n[1],n[2],r,g,b,e));
+        this.addQuad(ids[0],ids[1],ids[2],ids[3]);
+      }
+    },
+    addCone(cx,by,cz,rad,h,segs,r,g,b,e=0){
+      const tip=this.addVert(cx,by+h,cz,0,1,0,r*1.06,g*1.06,b*1.06,e),ring=[];
+      for(let i=0;i<segs;i++){
+        const a=(i/segs)*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a);
+        ring.push(this.addVert(cx+ca*rad,by,cz+sa*rad,ca*0.8,0.6,sa*0.8,r*(0.92+0.12*ca),g*(0.92+0.12*ca),b*(0.92+0.12*ca),e));
+      }
+      for(let i=0;i<segs;i++)this.addTri(tip,ring[i],ring[(i+1)%segs]);
+    },
+    addCyl(cx,by,cz,rBot,rTop,h,segs,r,g,b,e=0){
+      const bRing=[],tRing=[];
+      for(let i=0;i<segs;i++){
+        const a=(i/segs)*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a);
+        bRing.push(this.addVert(cx+ca*rBot,by,cz+sa*rBot,ca,0.1,sa,r*0.92,g*0.92,b*0.92,e));
+        tRing.push(this.addVert(cx+ca*rTop,by+h,cz+sa*rTop,ca,0.1,sa,r,g,b,e));
+      }
+      for(let i=0;i<segs;i++){const j=(i+1)%segs;this.addQuad(bRing[i],bRing[j],tRing[j],tRing[i]);}
+    },
+    upload(gl){
+      const vao={count:idx.length};
+      vao.pBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vao.pBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(pos),gl.STATIC_DRAW);
+      vao.nBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vao.nBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(nrm),gl.STATIC_DRAW);
+      vao.cBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vao.cBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(col),gl.STATIC_DRAW);
+      vao.iBuf=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,vao.iBuf);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx),gl.STATIC_DRAW);
+      return vao;
+    }
+  };
+}
+
+/* ==================== 3D DÜNYA MESH İNŞACILARI ==================== */
+let MESH_TERRAIN=null,MESH_STRUCT=null,MESH_TREES=null,MESH_WATER=null,MESH_CLOUDS=null,MESH_DEST=null,MESH_BOULDER=null;
+const WATERFALL_POS=[];
+
+function buildTerrainMesh(destCat){
+  const b=createBuilder();
+  const NZ=260,NX=44;
+  const grid=[],xOffs=[];
+  for(let j=0;j<NX;j++){const u=(j/(NX-1))*2-1;xOffs.push(Math.sign(u)*Math.pow(Math.abs(u),1.55)*260);}
+  for(let i=0;i<NZ;i++){
+    const z=-25+(i/(NZ-1))*1205,pc=pathPtZ(z),row=[];
+    for(let j=0;j<NX;j++){const x=pc.x+xOffs[j];row.push({x,y:getTerrainY(x,z),z,adx:Math.abs(xOffs[j])});}
+    grid.push(row);
+  }
+  for(let i=0;i<NZ;i++){
+    for(let j=0;j<NX;j++){
+      const p=grid[i][j];
+      const pL=grid[i][Math.max(0,j-1)],pR=grid[i][Math.min(NX-1,j+1)];
+      const pD=grid[Math.max(0,i-1)][j],pU=grid[Math.min(NZ-1,i+1)][j];
+      const N=norm(cross({x:pU.x-pD.x,y:pU.y-pD.y,z:pU.z-pD.z},{x:pR.x-pL.x,y:pR.y-pL.y,z:pR.z-pL.z}));
+      const slope=N.y,nVal=fbm2D(p.x*0.036,p.z*0.036);
+
+      let r=lerp(0.56,0.72,nVal),g=lerp(0.55,0.69,nVal),bl=lerp(0.52,0.64,nVal),em=0;
+      const grassM=smStep(0.56,0.82,slope)*(1-smStep(42,58,p.y));
+      r=lerp(r,lerp(0.28,0.42,nVal),grassM);g=lerp(g,lerp(0.46,0.60,nVal),grassM);bl=lerp(bl,lerp(0.18,0.24,nVal),grassM);
+
+      const snowM=smStep(52,68,p.y+(nVal-0.5)*14)*smStep(0.26,0.60,slope);
+      r=lerp(r,0.96,snowM);g=lerp(g,0.98,snowM);bl=lerp(bl,1.0,snowM);
+
+      const riverM=(1-smStep(2.2,6.4,p.adx))*smStep(0.68,0.92,slope)*(1-smStep(975,1005,p.z));
+      if(riverM>0.01){r=lerp(r,0.06,riverM);g=lerp(g,0.46,riverM);bl=lerp(bl,0.74,riverM);}
+
+      const dPad=Math.hypot(p.x-DEST_PT.x,p.z-DEST_Z);
+      if(dPad<42&&p.z>990){
+        if(destCat===2){const lk=1-smStep(24,40,dPad);r=lerp(r,0.06,lk);g=lerp(g,0.50,lk);bl=lerp(bl,0.78,lk);}
+        else if(destCat===1){const st=1-smStep(16,26,dPad);r=lerp(r,0.60,st);g=lerp(g,0.59,st);bl=lerp(bl,0.55,st);}
+        else if(destCat===3){const ar=1-smStep(16,28,dPad);r=lerp(r,0.34,ar);g=lerp(g,0.30,ar);bl=lerp(bl,0.50,ar);}
+      }
+      b.addVert(p.x,p.y,p.z,N.x,N.y,N.z,r,g,bl,em);
+    }
+  }
+  for(let i=0;i<NZ-1;i++)for(let j=0;j<NX-1;j++){const a=i*NX+j;b.addQuad(a,a+1,a+NX+1,a+NX);}
+  return b.upload(gl);
+}
+
+// GERÇEK HEYKELTIRAŞ 3D TAŞ KEMERLER (RESİMDEKİ GİBİ ORGANİK & YOSUNLU!), KÖPRÜLER, MAĞARALAR & İĞNELER
+function buildStructuresMesh(){
+  const b=createBuilder();
+
+  // 1. 6 ORGANİK YONTULMUŞ 3D DOĞAL TAŞ KEMER (Toroidal çok halkalı kesit + 3D kaya kıvrımı!)
+  for(const za of ARCH_Z){
+    const pc=pathPtZ(za);
+    const nArc=26,nTube=10;
+    const rings=[];
+    for(let i=0;i<=nArc;i++){
+      // -0.22*PI'den 1.22*PI'ye tam doğal taş kemer yayı (iki ayağı vadiye kök salar!)
+      const u=i/nArc;
+      const th=lerp(-0.26*Math.PI, 1.26*Math.PI, u);
+      const ca=Math.cos(th),sa=Math.sin(th);
+      const RmajX=22.5,RmajY=18.5;
+      const cx=pc.x+ca*RmajX, cy=pc.y-2.5+sa*RmajY;
+      // Ayaklarda kalın kaya kütlesi, tepede zarif doğal kemer kalınlığı!
+      const baseRad=lerp(11.5, 5.4, Math.pow(Math.max(0,sa),0.75));
+      const rxDir={x:ca,y:sa,z:0};
+      const ring=[];
+      for(let j=0;j<nTube;j++){
+        const ph=(j/nTube)*Math.PI*2,cp=Math.cos(ph),sp=Math.sin(ph);
+        const crag=1.0+0.18*Math.sin(th*5+ph*2+za)+0.12*Math.cos(th*3-ph*3);
+        const rad=baseRad*crag;
+        const radZ=baseRad*0.92*crag;
+        const vx=cx+rxDir.x*cp*rad;
+        const vy=cy+rxDir.y*cp*rad;
+        const vz=za+sp*radZ;
+        const N=norm({x:rxDir.x*cp,y:rxDir.y*cp,z:sp});
+        // Üst yamaçlarda doğal yosunlu taş, altlarda sıcak granit
+        const isTop=N.y>0.52&&sa>0.25;
+        const rr=isTop?0.36:0.66,gg=isTop?0.52:0.63,bb=isTop?0.22:0.57;
+        ring.push(b.addVert(vx,vy,vz,N.x,N.y,N.z,rr,gg,bb,0));
+      }
+      rings.push(ring);
+    }
+    for(let i=0;i<nArc;i++){
+      for(let j=0;j<nTube;j++){
+        const jn=(j+1)%nTube;
+        b.addQuad(rings[i][j],rings[i][jn],rings[i+1][jn],rings[i+1][j]);
+      }
+    }
+  }
+
+  // 2. 3 DOĞAL KEMERLİ KAYA KÖPRÜSÜ
+  for(const zb of BRIDGE_Z){
+    const pc=pathPtZ(zb);
+    const steps=16,span=50,rings=[];
+    for(let i=0;i<=steps;i++){
+      const u=(i/steps)*2-1,x=pc.x+u*span;
+      const archBot=pc.y+11.5-u*u*24.0;
+      const archTop=pc.y+16.5-u*u*8.5+Math.sin(u*5+zb)*1.2;
+      const w=5.0+Math.abs(u)*2.8;
+      rings.push([
+        b.addVert(x,archBot,zb-w,0,-0.6,-0.8,0.62,0.60,0.55,0),
+        b.addVert(x,archBot,zb+w,0,-0.6, 0.8,0.62,0.60,0.55,0),
+        b.addVert(x,archTop,zb+w,0, 0.9, 0.3,0.34,0.50,0.22,0),
+        b.addVert(x,archTop,zb-w,0, 0.9,-0.3,0.36,0.52,0.24,0)
+      ]);
+    }
+    for(let i=0;i<steps;i++){const A=rings[i],B=rings[i+1];for(let k=0;k<4;k++){const n=(k+1)%4;b.addQuad(A[k],A[n],B[n],B[k]);}}
+  }
+
+  // 3. 2 UZUN SARKITLI & PARLAYAN KRİSTALLİ DAĞ MAĞARASI
+  for(const cz of CAVE_ZONES){
+    const zStart=cz.s0*100,zEnd=cz.s1*100;
+    const slices=Math.round((zEnd-zStart)/5.5),segs=16,rings=[];
+    for(let i=0;i<=slices;i++){
+      const z=lerp(zStart,zEnd,i/slices),pc=pathPtZ(z),ring=[];
+      for(let k=0;k<segs;k++){
+        const ang=(k/segs)*Math.PI*2,ca=Math.cos(ang),sa=Math.sin(ang);
+        const rad=12.8+Math.sin(ang*3+z*0.14)*1.4+Math.cos(z*0.09)*0.8;
+        const x=pc.x+ca*rad*1.12,y=pc.y+sa*rad*0.92;
+        ring.push(b.addVert(x,y,z,-ca,-sa,0,0.54,0.53,0.58,0));
+      }
+      rings.push(ring);
+      if(i>1&&i<slices-1&&i%2===0){
+        b.addCone(pc.x+Math.sin(i*2.3)*6.8,pc.y+10.8,z,1.35,-3.6,6,0.48,0.46,0.50,0);
+        const side=i%4===0?1:-1,isCyan=i%6===0;
+        b.addCone(pc.x+side*11.4,pc.y-2.5+Math.sin(i)*3.5,z,1.1,3.4,5,isCyan?0.22:0.76,isCyan?0.86:0.38,1.0,0.95);
+      }
+    }
+    for(let i=0;i<slices;i++)for(let k=0;k<segs;k++){const n=(k+1)%segs;b.addQuad(rings[i][k],rings[i][n],rings[i+1][n],rings[i+1][k]);}
+    [zStart,zEnd].forEach((zm,idx)=>{
+      const pc=pathPtZ(zm),dir=idx===0?-1:1,iR=[],oR=[];
+      for(let k=0;k<segs;k++){
+        const ang=(k/segs)*Math.PI*2,ca=Math.cos(ang),sa=Math.sin(ang);
+        iR.push(b.addVert(pc.x+ca*13.0,pc.y+sa*11.0,zm,ca*0.25,sa*0.25,dir*0.94,0.58,0.56,0.52,0));
+        oR.push(b.addVert(pc.x+ca*46.0,pc.y+sa*28.0-3,zm,ca*0.45,sa*0.45,dir*0.76,0.62,0.59,0.54,0));
+      }
+      for(let k=0;k<segs;k++){const n=(k+1)%segs;b.addQuad(iR[k],oR[k],oR[n],iR[n]);}
+    });
+  }
+
+  // 4. SAĞ YAMACIN KAYALIĞINDA GÖRÜNEN DOĞAL MAĞARA AĞIZLARI (Referans resimdeki sağ dağ mağarası!)
+  [252, 435, 760].forEach(zm=>{
+    const pc=pathPtZ(zm),mx=pc.x+42,my=getTerrainY(mx,zm)+6;
+    b.addCyl(mx,my-5,zm,7.5,5.5,9,10,0.12,0.13,0.16,0);
+  });
+
+  // 5. 14 SİVRİ DAĞ İĞNESİ
+  for(let i=0;i<14;i++){
+    const z=105+i*62;
+    if((z>490&&z<655)||(z>885&&z<980))continue;
+    const pc=pathPtZ(z),side=i%2===0?1:-1;
+    const sx=pc.x+side*(24+hash2(i,3)*12),by=getTerrainY(sx,z)-3,h=28+hash2(i,7)*22;
+    b.addCone(sx,by,z,5.8+hash2(i,9)*2.6,h,7,0.64,0.61,0.56,0);
+    if(by+h>54)b.addCone(sx,by+h*0.72,z,2.0,h*0.30,7,0.96,0.98,1.0,0);
+  }
+  return b.upload(gl);
+}
+
+// 760 ADET FOTOGERÇEKÇİ ÇAPRAZ DOKULU 3D ÇAM AĞACI (0 KONİ, GERÇEK İĞNE YAPRAKLI ORMAN!)
+function buildTreesMesh(){
+  const pos=[],uv=[],sh=[],idx=[];
+  const addQuad=(x0,y0,z0,x1,y1,z1,h,shade)=>{
+    const id=pos.length/3;
+    pos.push(x0,y0,z0, x1,y1,z1, x1,y1+h,z1, x0,y0+h,z0);
+    uv.push(0,0, 1,0, 1,1, 0,1);
+    sh.push(shade*0.72, shade*0.72, shade*1.12, shade*1.12);
+    idx.push(id,id+1,id+2, id,id+2,id+3);
+  };
+  for(let i=0;i<760;i++){
+    const z=30+hash2(i,11)*965;
+    if((z>516&&z<636)||(z>900&&z<974))continue;
+    const pc=pathPtZ(z);
+    const side=i%2===0?1:-1;
+    const inDense=(z>305&&z<508)||(z>795&&z<895)||(z>190&&z<295);
+    const dist=inDense?(11+hash2(i,13)*62):(16+hash2(i,13)*88);
+    const tx=pc.x+side*dist,ty=getTerrainY(tx,z)-0.9;
+    if(ty>50)continue;
+    const h=8.5+hash2(i,17)*10.5,hw=h*0.42;
+    const ang=hash2(i,19)*Math.PI;
+    const shade=0.78+hash2(i,23)*0.34;
+    // 2 Çapraz 3D Düzlem (her açıdan dolgun çam ağacı!)
+    const c1=Math.cos(ang)*hw,s1=Math.sin(ang)*hw;
+    const c2=Math.cos(ang+1.57)*hw,s2=Math.sin(ang+1.57)*hw;
+    addQuad(tx-c1,ty,z-s1, tx+c1,ty,z+s1, h, shade);
+    addQuad(tx-c2,ty,z-s2, tx+c2,ty,z+s2, h, shade*0.92);
+  }
+  const vao={count:idx.length};
+  vao.pBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vao.pBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(pos),gl.STATIC_DRAW);
+  vao.uBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vao.uBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(uv),gl.STATIC_DRAW);
+  vao.sBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vao.sBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(sh),gl.STATIC_DRAW);
+  vao.iBuf=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,vao.iBuf);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx),gl.STATIC_DRAW);
+  return vao;
+}
+
+// 13 KÖPÜKLÜ, DOKULU, DERİNLİK TESTLİ 3D ŞELALE (Referans resimdeki sağ kayalık şelaleleri!)
+function buildWaterfallsMesh(){
+  const pos=[],uv=[],sh=[],idx=[];
+  WATERFALL_POS.length=0;
+  const wzs=[132,188,230,266,334,420,492,664,714,766,822,876,998];
+  wzs.forEach((z,k)=>{
+    const pc=pathPtZ(z),side=k===2?1:(k%2===0?1:-1);
+    const xBot=pc.x+side*22.0,xTop=pc.x+side*38.0;
+    const yBot=getTerrainY(xBot,z)-1.2,yTop=Math.max(yBot+26,getTerrainY(xTop,z)-1.5);
+    WATERFALL_POS.push({z,x:xBot,y:yBot});
+    const w=4.4+(k%3)*1.1,segs=8,baseId=pos.length/3;
+    for(let s=0;s<=segs;s++){
+      const t=s/segs,cx=lerp(xTop,xBot,Math.pow(t,0.68)),cy=lerp(yTop,yBot,t),ww=w*(0.85+t*0.48);
+      pos.push(cx,cy,z-ww, cx,cy,z+ww);
+      uv.push(0,1-t, 1,1-t);
+      sh.push(1,1);
+    }
+    for(let s=0;s<segs;s++){
+      const a=baseId+s*2,b0=a+1,c=a+2,d=a+3;
+      idx.push(a,b0,d, a,d,c);
+    }
+  });
+  const vao={count:idx.length};
+  vao.pBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vao.pBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(pos),gl.STATIC_DRAW);
+  vao.uBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vao.uBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(uv),gl.STATIC_DRAW);
+  vao.sBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vao.sBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(sh),gl.STATIC_DRAW);
+  vao.iBuf=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,vao.iBuf);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx),gl.STATIC_DRAW);
+  return vao;
+}
+
+// 150 ADET YUMUŞAK PAMUKSU 3D BULUT & VADİ SİSİ BİLLBOARDU (Referans resimdeki gibi dağ eteklerini saran!)
+function buildCloudsMesh(){
+  const ctr=[],cor=[],sz=[],idx=[];
+  const addPuff=(x,y,z,rad,alpha)=>{
+    const id=ctr.length/3;
+    [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([cx,cy])=>{
+      ctr.push(x,y,z);cor.push(cx,cy);sz.push(rad,alpha);
+    });
+    idx.push(id,id+1,id+2, id,id+2,id+3);
+  };
+  // 1) Zirve altı bulut denizi (z = 22..105)
+  for(let i=0;i<44;i++){
+    const z=20+hash2(i,21)*88,pc=pathPtZ(z);
+    addPuff(pc.x+(hash2(i,23)-0.5)*155, 50+(hash2(i,25)-0.5)*10, z, 15+hash2(i,27)*16, 0.78);
+  }
+  // 2) Dağ eteklerine ve şelale diplerine sarılan hafif bembeyaz Alp bulut tutamları (Referans resim!)
+  for(let i=0;i<84;i++){
+    const z=125+hash2(i,41)*855;
+    if((z>512&&z<638)||(z>896&&z<974))continue;
+    const pc=pathPtZ(z),side=i%2===0?1:-1;
+    const dist=26+hash2(i,43)*75;
+    const yOff=hash2(i,45)>0.5?(14+hash2(i,47)*22):(-10+hash2(i,47)*8);
+    addPuff(pc.x+side*dist, pc.y+yOff, z, 14+hash2(i,49)*18, 0.42);
+  }
+  // 3) 2. Bulut geçişi (z = 640..705)
+  for(let i=0;i<24;i++){
+    const z=640+hash2(i,31)*65,pc=pathPtZ(z);
+    addPuff(pc.x+(hash2(i,33)-0.5)*110, pc.y+(hash2(i,35)-0.5)*10, z, 14+hash2(i,37)*15, 0.72);
+  }
+  const vao={count:idx.length};
+  vao.cBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vao.cBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(ctr),gl.STATIC_DRAW);
+  vao.kBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vao.kBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(cor),gl.STATIC_DRAW);
+  vao.sBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vao.sBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(sz),gl.STATIC_DRAW);
+  vao.iBuf=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,vao.iBuf);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx),gl.STATIC_DRAW);
+  return vao;
+}
+
+// 4 Bölüme Özel 3D Varış Noktası Yapıları
+function buildDestinationMesh(cat){
+  const b=createBuilder();
+  const cx=DEST_PT.x,by=DEST_PAD_Y,cz=DEST_Z;
+  b.addCyl(cx,by+0.08,cz,10.5,10.5,0.22,20,0.16,0.18,0.32,0.15);
+  b.addCyl(cx,by+0.14,cz,8.6,8.6,0.22,20,0.98,0.78,0.08,0.65);
+  b.addCyl(cx,by+0.20,cz,6.2,6.2,0.22,20,0.48,0.22,0.94,0.65);
+  b.addCyl(cx,by+0.26,cz,3.2,3.2,0.22,20,0.06,0.85,0.50,0.72);
+
+  [[-11,-6,[0.94,0.14,0.24]],[11,-6,[0.96,0.72,0.0]],[-11,7,[0.0,0.66,0.91]],[11,7,[0.49,0.23,0.93]]].forEach(([ox,oz,c])=>{
+    b.addCyl(cx+ox,by,cz+oz,0.22,0.18,6.5,6,0.9,0.92,0.96,0.1);
+    b.addBox(cx+ox+1.8,by+5.5,cz+oz,3.4,1.7,0.2,c[0],c[1],c[2],0.45);
+  });
+
+  if(cat===0){
+    b.addBox(cx+13,by+3.4,cz+14,12,6.8,9,0.56,0.30,0.12,0.1);
+    b.addCone(cx+13,by+6.8,cz+14,9.2,5.6,4,0.96,0.98,1.0,0);
+    b.addBox(cx+10,by+3.6,cz+9.4,2.4,2.2,0.3,1.0,0.88,0.32,0.95);
+    b.addBox(cx+16,by+3.6,cz+9.4,2.4,2.2,0.3,1.0,0.88,0.32,0.95);
+    [[-13,11,[0.98,0.45,0.09]],[-6,15,[0.0,0.66,0.91]],[-16,5,[0.96,0.74,0.08]]].forEach(([ox,oz,c])=>b.addCone(cx+ox,by,cz+oz,3.6,4.2,4,c[0],c[1],c[2],0.35));
+    b.addCone(cx-1,by+0.2,cz+12,1.6,2.8,6,1.0,0.58,0.12,0.95);
+  }else if(cat===1){
+    b.addBox(cx,by+4.5,cz+18,26,9,7,0.64,0.63,0.60,0);
+    [-12,12].forEach(ox=>{b.addCyl(cx+ox,by,cz+18,3.2,3.0,14,10,0.58,0.57,0.55,0);b.addCone(cx+ox,by+14,cz+18,3.9,5.5,10,0.14,0.34,0.78,0.25);});
+    b.addCyl(cx,by,cz+18,4.6,4.4,16,12,0.66,0.65,0.62,0);
+    b.addCone(cx,by+16,cz+18,5.2,5.2,12,0.08,0.76,0.46,0.35);
+    b.addBox(cx,by+2.8,cz+14.3,4.0,5.2,0.5,1.0,0.90,0.40,0.95);
+  }else if(cat===2){
+    b.addBox(cx,by+0.5,cz+14,8.5,0.9,16,0.64,0.36,0.14,0.1);
+    b.addBox(cx+10,by+3.2,cz+18,10,6.2,8,0.72,0.42,0.16,0.1);
+    b.addCone(cx+10,by+6.3,cz+18,7.6,4.6,4,0.04,0.52,0.82,0.25);
+    b.addBox(cx+10,by+3.2,cz+13.9,3.0,2.4,0.3,1.0,0.90,0.35,0.95);
+    b.addBox(cx-13,by+0.9,cz+13,3.2,1.3,7.2,0.92,0.18,0.24,0.3);
+    b.addCone(cx-13,by+1.5,cz+13,2.4,7.8,3,0.98,0.99,1.0,0.25);
+  }else{
+    b.addBox(cx-11,by+7.5,cz+14,3.8,15,3.8,0.42,0.18,0.78,0.35);
+    b.addBox(cx+11,by+7.5,cz+14,3.8,15,3.8,0.42,0.18,0.78,0.35);
+    b.addBox(cx,by+16.2,cz+14,27,3.6,4.4,0.98,0.76,0.08,0.55);
+    b.addBox(cx,by+18.6,cz+14,16,1.8,3.0,0.94,0.16,0.26,0.65);
+  }
+  return b.upload(gl);
+}
+
+function buildBoulderMesh(){
+  const b=createBuilder();
+  const rings=4,segs=7,grid=[];
+  for(let i=0;i<=rings;i++){
+    const phi=(i/rings)*Math.PI,sp=Math.sin(phi),cp=Math.cos(phi),row=[];
+    for(let j=0;j<segs;j++){
+      const th=(j/segs)*Math.PI*2,ct=Math.cos(th),st=Math.sin(th),r=0.76+0.34*hash2(i*7+j,5);
+      row.push(b.addVert(ct*sp*r,cp*r,st*sp*r,ct*sp,cp,st*sp,0.62,0.59,0.54,0));
+    }
+    grid.push(row);
+  }
+  for(let i=0;i<rings;i++)for(let j=0;j<segs;j++){const n=(j+1)%segs;b.addQuad(grid[i][j],grid[i][n],grid[i+1][n],grid[i+1][j]);}
+  return b.upload(gl);
+}
+
+/* ==================== WEBGL KURULUMU ==================== */
+function compileProg(vsSrc,fsSrc){
+  const comp=(t,s)=>{const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){console.warn(gl.getShaderInfoLog(sh));return null;}return sh;};
+  const vs=comp(gl.VERTEX_SHADER,vsSrc),fs=comp(gl.FRAGMENT_SHADER,fsSrc);
+  if(!vs||!fs)return null;
+  const p=gl.createProgram();gl.attachShader(p,vs);gl.attachShader(p,fs);gl.linkProgram(p);
+  if(!gl.getProgramParameter(p,gl.LINK_STATUS))return null;
+  return p;
+}
+
+function getFovXY(){
+  const aspect=W/Math.max(1,H);
+  if(aspect<1.0){const fx=1.28;return{fx,fy:fx*aspect};}
+  const fy=1.42;return{fx:fy/aspect,fy};
+}
+
+let skyBuf=null,uSky={},uMesh={},uTree={},uWater={},uCloud={};
+function initWebGL(){
+  gl=glCanvas.getContext('webgl',{antialias:true,powerPreference:'high-performance'})||glCanvas.getContext('experimental-webgl');
+  if(!gl)return false;
+  skyProg=compileProg(SKY_VS,SKY_FS);
+  meshProg=compileProg(MESH_VS,MESH_FS);
+  treeProg=compileProg(UV_VS,TREE_FS);
+  waterProg=compileProg(UV_VS,WATER_FS);
+  cloudProg=compileProg(CLOUD_VS,CLOUD_FS);
+  if(!skyProg||!meshProg||!treeProg||!waterProg||!cloudProg){gl=null;return false;}
+
+  texRock=createRockTexture();
+  texGrass=createGrassTexture();
+  texPine=createPineTexture();
+  texCloud=createCloudTexture();
+  texWater=createWaterfallTexture();
+
+  skyBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,skyBuf);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+
+  ['uTime','uDayPhase','uFx','uFy','uCyShift','uCamF','uCamR','uCamU'].forEach(k=>uSky[k]=gl.getUniformLocation(skyProg,k));
+  ['uTexRock','uTexGrass','uCamPos','uCamF','uCamR','uCamU','uObjOff','uObjScale','uObjRot','uFx','uFy','uCyShift','uKeyDir','uKeyCol','uAmbCol','uFogCol','uTime','uFogRate','uLampPow','uDayF','uWarmF'].forEach(k=>uMesh[k]=gl.getUniformLocation(meshProg,k));
+  ['uTex','uCamPos','uCamF','uCamR','uCamU','uFx','uFy','uCyShift','uKeyCol','uAmbCol','uFogCol','uFogRate'].forEach(k=>uTree[k]=gl.getUniformLocation(treeProg,k));
+  ['uTex','uCamPos','uCamF','uCamR','uCamU','uFx','uFy','uCyShift','uTime','uFogRate','uKeyCol','uFogCol'].forEach(k=>uWater[k]=gl.getUniformLocation(waterProg,k));
+  ['uTex','uCamPos','uCamF','uCamR','uCamU','uFx','uFy','uCyShift','uKeyCol','uAmbCol','uFogCol','uFogRate'].forEach(k=>uCloud[k]=gl.getUniformLocation(cloudProg,k));
+
+  MESH_TERRAIN=buildTerrainMesh(0);
+  MESH_STRUCT=buildStructuresMesh();
+  MESH_TREES=buildTreesMesh();
+  MESH_WATER=buildWaterfallsMesh();
+  MESH_CLOUDS=buildCloudsMesh();
+  MESH_DEST=buildDestinationMesh(0);
+  MESH_BOULDER=buildBoulderMesh();
+  return true;
+}
+
+function drawMeshVAO(vao,ox=0,oy=0,oz=0,sc=1,rot=0){
+  const aP=gl.getAttribLocation(meshProg,'aPos'),aN=gl.getAttribLocation(meshProg,'aNorm'),aC=gl.getAttribLocation(meshProg,'aCol');
+  gl.bindBuffer(gl.ARRAY_BUFFER,vao.pBuf);gl.enableVertexAttribArray(aP);gl.vertexAttribPointer(aP,3,gl.FLOAT,false,0,0);
+  gl.bindBuffer(gl.ARRAY_BUFFER,vao.nBuf);gl.enableVertexAttribArray(aN);gl.vertexAttribPointer(aN,3,gl.FLOAT,false,0,0);
+  gl.bindBuffer(gl.ARRAY_BUFFER,vao.cBuf);gl.enableVertexAttribArray(aC);gl.vertexAttribPointer(aC,4,gl.FLOAT,false,0,0);
+  gl.uniform3f(uMesh.uObjOff,ox,oy,oz);gl.uniform1f(uMesh.uObjScale,sc);gl.uniform1f(uMesh.uObjRot,rot);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,vao.iBuf);
+  gl.drawElements(gl.TRIANGLES,vao.count,gl.UNSIGNED_SHORT,0);
+}
+
+function drawUVVAO(prog,vao){
+  const aP=gl.getAttribLocation(prog,'aPos'),aU=gl.getAttribLocation(prog,'aUv'),aS=gl.getAttribLocation(prog,'aShade');
+  gl.bindBuffer(gl.ARRAY_BUFFER,vao.pBuf);gl.enableVertexAttribArray(aP);gl.vertexAttribPointer(aP,3,gl.FLOAT,false,0,0);
+  gl.bindBuffer(gl.ARRAY_BUFFER,vao.uBuf);gl.enableVertexAttribArray(aU);gl.vertexAttribPointer(aU,2,gl.FLOAT,false,0,0);
+  gl.bindBuffer(gl.ARRAY_BUFFER,vao.sBuf);gl.enableVertexAttribArray(aS);gl.vertexAttribPointer(aS,1,gl.FLOAT,false,0,0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,vao.iBuf);
+  gl.drawElements(gl.TRIANGLES,vao.count,gl.UNSIGNED_SHORT,0);
+}
+
+function resizeAll(){
+  W=innerWidth;H=innerHeight;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  fxCanvas.width=W;fxCanvas.height=H;
+  glCanvas.width=Math.round(W*dpr);glCanvas.height=Math.round(H*dpr);
+  if(gl)gl.viewport(0,0,glCanvas.width,glCanvas.height);
+}
+initWebGL();
+addEventListener('resize',resizeAll);
+resizeAll();
+
+function projTo2D(pt,cam,R,U,F,cyShift){
+  const d=sub(pt,cam),vz=dot(d,F);
+  if(vz<1.5)return null;
+  const {fx,fy}=getFovXY();
+  return{x:((dot(d,R)*fx)/vz*0.5+0.5)*W,y:(0.5-((dot(d,U)*fy)/vz+cyShift)*0.5)*H,z:vz};
+}
+
+function getDayPhase(s,isMenu,nowSec){
+  if(isMenu)return (nowSec*0.008)%1.0;
+  return clamp(s/10.32,0,1);
+}
+function getDayInfo(phase){
+  const ang=phase*Math.PI*2,se=Math.cos(ang);
+  let dayF=smStep(-0.08,0.38,se),ngtF=1-smStep(-0.34,0.05,se);
+  let warmF=clamp(1-dayF-ngtF+Math.exp(-Math.pow((se-0.04)/0.24,2))*0.85,0,1);
+  const ws=dayF+warmF+ngtF+0.001;dayF/=ws;warmF/=ws;ngtF/=ws;
+  let lbl='☀️ Parlak Gündüz',cls='day';
+  if(phase>=0.23&&phase<0.40){lbl='🌇 Altın Günbatımı';cls='sunset';}
+  else if(phase>=0.40&&phase<0.70){lbl='🌙 Yıldızlı Gece';cls='night';}
+  else if(phase>=0.70&&phase<0.86){lbl='🌅 Gün Doğumu';cls='sunset';}
+  return{
+    lbl,cls,dayF,warmF,ngtF,
+    keyDir:norm(ngtF>0.55?{x:-0.42,y:0.62,z:-0.58}:{x:0.52-Math.sin(ang)*0.25,y:Math.max(0.28,se*0.55+0.38),z:-0.62}),
+    keyCol:[1.20*dayF+1.34*warmF+0.42*ngtF, 1.18*dayF+0.84*warmF+0.56*ngtF, 1.12*dayF+0.50*warmF+0.86*ngtF],
+    ambCol:[0.48*dayF+0.52*warmF+0.18*ngtF, 0.64*dayF+0.40*warmF+0.26*ngtF, 0.84*dayF+0.48*warmF+0.44*ngtF],
+    fogCol:[0.66*dayF+0.94*warmF+0.08*ngtF, 0.87*dayF+0.64*warmF+0.15*ngtF, 0.98*dayF+0.44*warmF+0.30*ngtF]
+  };
+}
+
+const STAGE_INFO=[
+  {tag:'🌀 Güneşli Zirve Dalışı & 360° Bulut Burgusu!',cls:'acro',dur:9.8},
+  {tag:'💧 Kaya Köprüsü, Şelaleler & 360° Tono!',cls:'water',dur:9.6},
+  {tag:'🙃 Çifte Taş Kemerden Baş Aşağı Geçiş!',cls:'arch',dur:10.2},
+  {tag:'🍃 Altın Günbatımında Yapraklar & 360° Burgu!',cls:'leaf',dur:9.6},
+  {tag:'⚡ Sivri Dağ İğneleri Slalomu & Taş Kemer!',cls:'acro',dur:9.8},
+  {tag:'💎 Sarkıtlı Mağarada 360° Kristal Burgusu!',cls:'cave',dur:10.6},
+  {tag:'🌌 Yıldızlı Gecede 720° Çifte Akrobasi!',cls:'acro',dur:10.0},
+  {tag:'🙃 Gün Doğumunda İkiz Kemerde Ters Süzülüş!',cls:'arch',dur:10.2},
+  {tag:'🌊 Şelale, Kaya Köprüsü & 360° Orman Tonosu!',cls:'leaf',dur:9.8},
+  {tag:'🏁 Zafer 360° Burgusu + Paraşütle Hedefe İniş!',cls:'land',dur:12.8}
+];
+
+/* ==================== DÜŞEN 3D KAYALAR, YAPRAKLAR & WINGSUIT KARAKTERİ ==================== */
+let fallingRocks=[],rockAlertTimer=0,nextRockTimer=4.6;
+function spawnRockfall(camPos){
+  const side=Math.random()>0.5?1:-1,zBase=camPos.z+44+Math.random()*38;
+  if(zBase>960)return;
+  const pC=pathPtZ(zBase);
+  for(let i=0;i<6;i++){
+    const big=i<2;
+    fallingRocks.push({
+      x:pC.x+side*(20+Math.random()*12),y:pC.y+26+Math.random()*14,z:zBase+(Math.random()-0.5)*14,
+      vx:-side*(1.2+Math.random()*2.2),vy:-(2.0+Math.random()*3.0),vz:(Math.random()-0.5)*1.5,
+      sc:big?(1.4+Math.random()*1.1):(0.6+Math.random()*0.6),rot:Math.random()*6.28,vRot:(Math.random()-0.5)*5,life:5.5
+    });
+  }
+  rockAlertTimer=2.5;playSound('rockfall');
+}
+
+const WIND_LINES=Array.from({length:46},()=>({x:(Math.random()-0.5)*2,y:(Math.random()-0.5)*2,z:0.2+Math.random()*1.3}));
+let leafPuffs=[],boughs=[],wingTrailL=[],wingTrailR=[];
+for(let i=0;i<14;i++)boughs.push({side:i%2===0?-1:1,z:Math.random()*1.4,y:(Math.random()-0.5)*0.9,rot:(Math.random()-0.5)*0.7,sz:0.8+Math.random()*0.6});
+
+function drawFirstPersonHelmet(ctx,bank,flying,needLamp,chuteOpen,now){
+  ctx.save();
+  const vg=ctx.createRadialGradient(W*0.5,H*0.42,Math.min(W,H)*0.38,W*0.5,H*0.46,Math.max(W,H)*0.70);
+  vg.addColorStop(0,'rgba(12,20,38,0)');vg.addColorStop(0.78,'rgba(12,20,38,0.08)');vg.addColorStop(1,'rgba(8,13,26,0.48)');
+  ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(125,211,252,0.22)';ctx.lineWidth=3;
+  ctx.beginPath();ctx.arc(W*0.5,H*0.55,Math.max(W,H)*0.56,Math.PI*1.28,Math.PI*1.72);ctx.stroke();
+  if(needLamp){
+    const lg=ctx.createRadialGradient(W*0.5,H*0.38,10,W*0.5,H*0.38,Math.min(W,H)*0.48);
+    lg.addColorStop(0,'rgba(255,250,224,0.16)');lg.addColorStop(1,'rgba(255,250,224,0)');
+    ctx.fillStyle=lg;ctx.fillRect(0,0,W,H);
+  }
+  if(chuteOpen>0.02){
+    ctx.save();ctx.globalAlpha=chuteOpen;ctx.strokeStyle='rgba(241,245,249,0.78)';ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.moveTo(W*0.18,H*0.75);ctx.lineTo(W*0.26,0);ctx.moveTo(W*0.21,H*0.75);ctx.lineTo(W*0.36,0);
+    ctx.moveTo(W*0.82,H*0.75);ctx.lineTo(W*0.74,0);ctx.moveTo(W*0.79,H*0.75);ctx.lineTo(W*0.64,0);ctx.stroke();ctx.restore();
+  }
+  if(flying&&chuteOpen<0.5){
+    const flt=Math.sin(now*0.038)*4;
+    ctx.save();ctx.translate(W*0.5,H*0.5);ctx.rotate(-bank*0.35);ctx.translate(-W*0.5,-H*0.5);
+    const glL=ctx.createLinearGradient(0,H*0.75,W*0.22,H);glL.addColorStop(0,'rgba(239,35,60,0.75)');glL.addColorStop(1,'rgba(76,29,149,0.88)');
+    ctx.fillStyle=glL;ctx.beginPath();ctx.moveTo(-20,H+20);ctx.lineTo(-20,H*0.76+flt);ctx.quadraticCurveTo(W*0.12,H*0.84,W*0.21,H+20);ctx.closePath();ctx.fill();
+    const glR=ctx.createLinearGradient(W,H*0.75,W*0.78,H);glR.addColorStop(0,'rgba(239,35,60,0.75)');glR.addColorStop(1,'rgba(76,29,149,0.88)');
+    ctx.fillStyle=glR;ctx.beginPath();ctx.moveTo(W+20,H+20);ctx.lineTo(W+20,H*0.76-flt);ctx.quadraticCurveTo(W*0.88,H*0.84,W*0.79,H+20);ctx.closePath();ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function drawSpiralTrail(ctx,pts,col){
+  if(pts.length<2)return;
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  for(let i=1;i<pts.length;i++){
+    const a=pts[i-1],b=pts[i],al=Math.max(0,b.life*0.48);
+    ctx.strokeStyle=col.replace('ALPHA',al.toFixed(2));
+    ctx.lineWidth=Math.max(1.2,b.life*5.2);
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawRealisticWingsuit(ctx,cx,cy,bank,relAcroRoll,flying,needLamp,chuteOpen,landed,dt,now){
+  const sc=Math.min(W,H)/740;
+  const bob=landed?0:(flying?Math.sin(now*0.015)*4.5*sc:Math.sin(now*0.0032)*3*sc);
+  const flt=landed?0:(flying?Math.sin(now*0.042)*2.2:0.5*Math.sin(now*0.008));
+  const totalRot=(-bank*0.62*(1-chuteOpen*0.6))-relAcroRoll;
+
+  const cosR=Math.cos(totalRot),sinR=Math.sin(totalRot),sTot=sc*1.12;
+  const tipLX=cx+(-124*cosR-(-2+flt)*sinR)*sTot, tipLY=cy+bob+(-124*sinR+(-2+flt)*cosR)*sTot;
+  const tipRX=cx+(124*cosR-(-2-flt)*sinR)*sTot,  tipRY=cy+bob+(124*sinR+(-2-flt)*cosR)*sTot;
+
+  if(flying&&!landed&&chuteOpen<0.5){
+    wingTrailL.push({x:tipLX,y:tipLY,life:1});wingTrailR.push({x:tipRX,y:tipRY,life:1});
+    if(wingTrailL.length>22)wingTrailL.shift();if(wingTrailR.length>22)wingTrailR.shift();
+  }
+  const driftY=flying?dt*265:dt*70;
+  [wingTrailL,wingTrailR].forEach(arr=>{for(const pt of arr){pt.y+=driftY;pt.x+=(pt.x-cx)*dt*0.9;pt.life-=dt*2.1;}});
+  wingTrailL=wingTrailL.filter(p=>p.life>0);wingTrailR=wingTrailR.filter(p=>p.life>0);
+  drawSpiralTrail(ctx,wingTrailL,'rgba(255,255,255,ALPHA)');
+  drawSpiralTrail(ctx,wingTrailR,'rgba(224,242,254,ALPHA)');
+
+  ctx.save();ctx.translate(cx,cy+bob);ctx.rotate(totalRot);ctx.scale(sTot,sTot);
+
+  if(chuteOpen>0.02&&!landed){
+    const cSc=sCurve(chuteOpen),cyCan=-178*cSc-22,cw=148*cSc;
+    ctx.strokeStyle='rgba(241,245,249,0.75)';ctx.lineWidth=1.5;
+    for(let k=-3;k<=3;k++){ctx.beginPath();ctx.moveTo(k<0?-12:12,-18);ctx.lineTo(k*(cw/3.3),cyCan+18);ctx.stroke();}
+    const cols=['#ef233c','#7c3aed','#00a8e8','#f5b700','#00a8e8','#7c3aed','#ef233c'],cellW=(cw*2)/7;
+    for(let i=0;i<7;i++){
+      const x0=-cw+i*cellW,x1=x0+cellW,arch0=Math.pow((i-3.5)/3.5,2)*24,arch1=Math.pow((i-2.5)/3.5,2)*24;
+      ctx.fillStyle=cols[i];ctx.strokeStyle='rgba(15,23,42,0.5)';ctx.lineWidth=1.4;
+      ctx.beginPath();ctx.moveTo(x0,cyCan+arch0);ctx.quadraticCurveTo((x0+x1)/2,cyCan-16+Math.min(arch0,arch1),x1,cyCan+arch1);
+      ctx.lineTo(x1-cellW*0.08,cyCan+26+arch1);ctx.quadraticCurveTo((x0+x1)/2,cyCan+18+Math.min(arch0,arch1),x0+cellW*0.08,cyCan+26+arch0);
+      ctx.closePath();ctx.fill();ctx.stroke();
+    }
+  }
+  if(needLamp){
+    const lg=ctx.createRadialGradient(0,-58,4,0,-210,230);
+    lg.addColorStop(0,'rgba(255,250,220,0.44)');lg.addColorStop(0.5,'rgba(186,230,253,0.16)');lg.addColorStop(1,'rgba(186,230,253,0)');
+    ctx.fillStyle=lg;ctx.beginPath();ctx.moveTo(-12,-58);ctx.lineTo(-165,-260);ctx.lineTo(165,-260);ctx.lineTo(12,-58);ctx.closePath();ctx.fill();
+  }
+  ctx.shadowColor='rgba(8,14,32,0.45)';ctx.shadowBlur=18;ctx.shadowOffsetY=10;
+
+  const armLift=landed?(-42+Math.sin(now*0.012)*8):0;
+  [-1,1].forEach(sd=>{
+    ctx.save();ctx.scale(sd,1);
+    const tipX=landed?84:126,tipY=(landed?armLift:-2)+flt*sd;
+    const wg=ctx.createLinearGradient(16,-32,tipX,38);
+    wg.addColorStop(0,'#2e1065');wg.addColorStop(0.28,'#6d28d9');wg.addColorStop(0.55,'#1d4ed8');wg.addColorStop(0.80,'#dc2626');wg.addColorStop(1,'#7f1d1d');
+    ctx.fillStyle=wg;ctx.beginPath();ctx.moveTo(18,-36);ctx.bezierCurveTo(54,-30,tipX*0.76,tipY-12,tipX,tipY);
+    ctx.bezierCurveTo(tipX*0.9,22,74,42,42,60);ctx.bezierCurveTo(32,48,26,36,20,26);ctx.closePath();ctx.fill();
+
+    const armG=ctx.createLinearGradient(18,-36,tipX,tipY);
+    armG.addColorStop(0,'#ef233c');armG.addColorStop(0.5,'#f43f5e');armG.addColorStop(1,'#991b1b');
+    ctx.fillStyle=armG;ctx.beginPath();ctx.moveTo(16,-38);ctx.bezierCurveTo(56,-32,tipX*0.76,tipY-14,tipX,tipY-2);
+    ctx.lineTo(tipX-8,tipY+7);ctx.bezierCurveTo(78,-8,52,-18,18,-22);ctx.closePath();ctx.fill();
+
+    ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+    for(let rib=0;rib<4;rib++){
+      const rx=34+rib*(landed?12:20);ctx.strokeStyle='rgba(15,23,42,0.34)';ctx.lineWidth=2.4;
+      ctx.beginPath();ctx.moveTo(rx,-20+rib*4);ctx.quadraticCurveTo(rx-4,12+rib*3,rx-10,46-rib*5);ctx.stroke();
+    }
+    ctx.fillStyle='#1e293b';ctx.beginPath();ctx.ellipse(tipX,tipY,6,3.8,0.2,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+  });
+
+  const tailG=ctx.createLinearGradient(0,22,0,92);tailG.addColorStop(0,'#4c1d95');tailG.addColorStop(0.45,'#dc2626');tailG.addColorStop(1,'#7f1d1d');
+  ctx.fillStyle=tailG;ctx.beginPath();ctx.moveTo(-22,26);ctx.lineTo(-44,86);ctx.quadraticCurveTo(0,72,44,86);ctx.lineTo(22,26);ctx.closePath();ctx.fill();
+  ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+
+  [-1,1].forEach(sd=>{
+    ctx.save();ctx.scale(sd,1);
+    const legX=landed?24:48,legG=ctx.createLinearGradient(12,24,legX,96);
+    legG.addColorStop(0,'#3b0764');legG.addColorStop(0.45,'#1d4ed8');legG.addColorStop(0.75,'#dc2626');legG.addColorStop(1,'#1e293b');
+    ctx.fillStyle=legG;ctx.beginPath();ctx.moveTo(8,26);ctx.bezierCurveTo(18,44,legX*0.75,68,legX,94);ctx.lineTo(legX-14,98);ctx.bezierCurveTo(14,74,8,50,2,34);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#0f172a';ctx.beginPath();ctx.ellipse(legX-4,100,8.5,11,0.25,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+  });
+
+  const torsoG=ctx.createLinearGradient(-22,-40,22,36);torsoG.addColorStop(0,'#4c1d95');torsoG.addColorStop(0.35,'#7c3aed');torsoG.addColorStop(0.68,'#1e3a8a');torsoG.addColorStop(1,'#0f172a');
+  ctx.fillStyle=torsoG;ctx.beginPath();ctx.moveTo(-22,-38);ctx.quadraticCurveTo(0,-44,22,-38);ctx.bezierCurveTo(24,-10,20,16,18,32);ctx.quadraticCurveTo(0,38,-18,32);ctx.bezierCurveTo(-20,16,-24,-10,-22,-38);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#ef233c';ctx.lineWidth=4.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-19,-34);ctx.lineTo(-14,24);ctx.moveTo(19,-34);ctx.lineTo(14,24);ctx.stroke();
+
+  const rigG=ctx.createLinearGradient(-15,-28,15,24);rigG.addColorStop(0,'#334155');rigG.addColorStop(0.45,'#1e293b');rigG.addColorStop(1,'#090d1c');
+  ctx.fillStyle=rigG;ctx.beginPath();ctx.roundRect(-14,-28,28,50,10);ctx.fill();ctx.strokeStyle='rgba(255,255,255,0.22)';ctx.lineWidth=1.5;ctx.stroke();
+  const capG=ctx.createLinearGradient(0,-24,0,12);capG.addColorStop(0,'#38bdf8');capG.addColorStop(0.55,'#6d28d9');capG.addColorStop(1,'#ef233c');
+  ctx.fillStyle=capG;ctx.beginPath();ctx.roundRect(-9,-20,18,32,6);ctx.fill();
+
+  const hG=ctx.createRadialGradient(-5,-58,3,0,-52,19);hG.addColorStop(0,'#60a5fa');hG.addColorStop(0.42,'#1d4ed8');hG.addColorStop(0.75,'#7c3aed');hG.addColorStop(1,'#1e1b4b');
+  ctx.fillStyle=hG;ctx.beginPath();ctx.ellipse(0,-52,15.5,17,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#ef233c';ctx.lineWidth=4.2;ctx.beginPath();ctx.moveTo(0,-68);ctx.lineTo(0,-38);ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,0.56)';ctx.beginPath();ctx.ellipse(-5,-60,4.5,2.4,-0.45,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+}
+
+function drawRealisticBough(ctx,bx,by,side,sz,rot,alpha){
+  ctx.save();ctx.translate(bx,by);ctx.rotate(rot);ctx.scale(side*sz,sz);ctx.globalAlpha=alpha;
+  ctx.strokeStyle='#4a2e1b';ctx.lineWidth=8;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-140,10);ctx.quadraticCurveTo(-40,-8,90,4);ctx.stroke();
+  const cols=['#15803d','#16a34a','#22c55e','#4ade80','#65a30d'];
+  for(let k=0;k<18;k++){
+    const lx=-110+k*11.5,ly=-18+((k*17)%36);
+    ctx.fillStyle=cols[k%cols.length];ctx.beginPath();ctx.ellipse(lx,ly,24,10,(k%3-1)*0.45,0,Math.PI*2);ctx.fill();
+  }
+  ctx.restore();
+}
+
+/* ==================== OYUN DURUMU VE ANA 60 FPS RENDER DÖNGÜSÜ ==================== */
+let mode='menu',camMode='third';
+let curCat=0,questions=[],qIdx=0,score=0,firstTryCount=0,wrongOnThisQ=false;
+let flightS=1.88,flyFromS=0,flyToS=0,flyProg=0,flyDur=9.8,chuteDeployed=false,landedTimer=0;
+let wasInCave=false,wasInLeaf=false,wasInCloud=false,wasInAcro=false;
+let viewCyRatio=0.5,nextAmbient=3.5,lastFrame=performance.now(),menuClock=0;
+
+function setCamera(m){
+  initAudio();playSound('tick');camMode=m;
+  const isFpv=m==='first';
+  ['hud-cam-fpv','menu-cam-fpv'].forEach(id=>$(id).classList.toggle('active',isFpv));
+  ['hud-cam-ext','menu-cam-ext'].forEach(id=>$(id).classList.toggle('active',!isFpv));
+}
+function skipFlight(){
+  if(mode!=='flying')return;
+  initAudio();playSound('tick');
+  if(qIdx>=10&&flyProg<0.76)flyProg=0.78;
+  else flyProg=0.985;
+}
+
+function tick(now){
+  const dt=Math.min(0.05,(now-lastFrame)/1000);
+  lastFrame=now;
+
+  let curSpeed=0;
+  if(mode==='menu'){
+    flightS+=dt*0.075;if(flightS>9.4)flightS=0.15;curSpeed=0.075;menuClock+=dt;
+  }else if(mode==='flying'){
+    flyProg=Math.min(1,flyProg+dt/flyDur);
+    const ease=flyProg<0.18?(2.77*flyProg*flyProg):(flyProg>0.82?(1-2.77*(1-flyProg)*(1-flyProg)):(0.09+(flyProg-0.18)*(0.82/0.64)));
+    const prevS=flightS;
+    flightS=flyFromS+(flyToS-flyFromS)*ease;
+    curSpeed=Math.abs(flightS-prevS)/Math.max(dt,0.001);
+    if(flightS>=9.85&&!chuteDeployed){chuteDeployed=true;playSound('chute');}
+    if(flyProg>=1){
+      flightS=flyToS;$('skip-btn').classList.remove('show');
+      if(qIdx>=10){mode='landed';landedTimer=2.4;playSound('land');launchConfetti('big');}
+      else showQuestion();
+    }
+  }else if(mode==='landed'){
+    landedTimer-=dt;
+    if(Math.random()<0.08)launchConfetti('mini');
+    if(landedTimer<=0)finishGame();
+  }
+
+  const targetCy=(mode==='quiz'||mode==='answered')?0.35:0.48;
+  viewCyRatio=lerp(viewCyRatio,targetCy,Math.min(1,dt*5.5));
+  const cyShift=1.0-2.0*viewCyRatio;
+
+  const camShare=camMode==='first'?1.0:0.38;
+  const fr=pathFrame(flightS,camShare);
+  const relCharRoll=camMode==='third'?(fr.acro.roll*(1.0-camShare)):0;
+
+  const cam=camMode==='third'
+    ?{x:fr.p.x-fr.F.x*6.2+fr.U.x*2.1,y:fr.p.y-fr.F.y*6.2+fr.U.y*2.1,z:fr.p.z-fr.F.z*6.2+fr.U.z*2.1}
+    :{x:fr.p.x+fr.U.x*0.6,y:fr.p.y+fr.U.y*0.6,z:fr.p.z+fr.U.z*0.6};
+
+  const dayPhase=getDayPhase(flightS,mode==='menu',menuClock);
+  const dInfo=getDayInfo(dayPhase);
+  const inCave=inZone(flightS,CAVE_ZONES);
+  const inCloud=inZone(flightS,CLOUD_ZONES);
+  const inLeaf=inZone(flightS,LEAF_ZONES);
+  const nearArch=ARCH_Z.some(az=>Math.abs(cam.z-az)<18);
+  const chuteOpen=flightS>9.84?clamp((flightS-9.84)/0.14,0,1):0;
+
+  let wfProx=0;
+  for(const wf of WATERFALL_POS){const dz=Math.abs(wf.z-cam.z);if(dz<48)wfProx=Math.max(wfProx,1-dz/48);}
+
+  if(inCave&&!wasInCave&&mode==='flying')playSound('cave');
+  if(inLeaf&&!wasInLeaf&&mode==='flying')playSound('leaves');
+  if(inCloud&&!wasInCloud&&mode==='flying')playSound('whoosh');
+  if(fr.acro.active&&!wasInAcro&&mode==='flying')playSound('acro');
+  wasInCave=inCave;wasInLeaf=inLeaf;wasInCloud=inCloud;wasInAcro=fr.acro.active;
+
+  if(!inCave&&flightS>0.35&&flightS<9.5&&mode!=='landed'&&mode!=='finish'){
+    nextRockTimer-=dt;
+    if(nextRockTimer<=0){nextRockTimer=4.6+Math.random()*4.8;spawnRockfall(cam);}
+  }
+  if(rockAlertTimer>0)rockAlertTimer=Math.max(0,rockAlertTimer-dt);
+
+  fallingRocks=fallingRocks.filter(rk=>rk.life>0&&rk.y>cam.y-42);
+  for(const rk of fallingRocks){
+    rk.vy-=13.5*dt;rk.x+=rk.vx*dt;rk.y+=rk.vy*dt;rk.z+=rk.vz*dt;rk.rot+=rk.vRot*dt;rk.life-=dt;
+  }
+
+  updateFlightAudio(curSpeed,inCave,inCloud,wfProx,fr.acro.active,mode==='landed'||mode==='finish');
+  if(mode!=='menu'&&!inCave&&mode!=='landed'){
+    nextAmbient-=dt;if(nextAmbient<=0){nextAmbient=6.0+Math.random()*5.5;playSound('eagle');}
+  }
+
+  // Telemetri Şeridi
+  if(mode==='flying'||mode==='quiz'||mode==='landed'){
+    $('flight-banner').style.opacity=(mode==='flying'||mode==='landed')?'1':'0.88';
+    const zp=$('f-pill-zone'),tp=$('f-pill-time'),dest=DESTINATIONS[curCat];
+    tp.className='f-pill '+dInfo.cls;tp.innerText=dInfo.lbl;
+    const kmh=mode==='flying'?Math.round((chuteOpen>0.2?34:142)+curSpeed*(chuteOpen>0.2?120:640)+(fr.acro.active?28:0)):0;
+    const alt=mode==='landed'?0:Math.max(10,Math.round((fr.p.y-DEST_PAD_Y)*38));
+    $('f-pill-spd').innerText=mode==='landed'?`🏁 İNİŞ TAMAMLANDI!`:`⚡ ${kmh} km/sa • ⛰️ ${alt} m`;
+    if(mode==='landed'){zp.className='f-pill land';zp.innerText=`🏁 ${dest.emo} ${dest.name}’na İniş!`;}
+    else if(chuteOpen>0.1){zp.className='f-pill land';zp.innerText=`🪂 Paraşüt Açıldı → ${dest.short}`;}
+    else if(fr.acro.active&&mode==='flying'){zp.className='f-pill acro';zp.innerText=fr.acro.lbl;}
+    else if(flightS<0.04&&mode==='quiz'){zp.className='f-pill';zp.innerText='🏔️ Güneşli Yüksek Zirve';}
+    else if(rockAlertTimer>0.1&&!inCave){zp.className='f-pill rock';zp.innerText='🪨 Dikkat! Kayalar Düşüyor!';}
+    else if(inCave){zp.className='f-pill cave';zp.innerText='🦇 Sarkıtlı Dağ Mağarası!';}
+    else if(nearArch){zp.className='f-pill arch';zp.innerText='🕳️ Taş Kemer Geçişi!';}
+    else if(inLeaf){zp.className='f-pill leaf';zp.innerText='🍃 Yapraklar Arasından!';}
+    else if(inCloud){zp.className='f-pill cloud';zp.innerText='☁️ Bulutların İçinden!';}
+    else if(wfProx>0.55){zp.className='f-pill water';zp.innerText='💧 Dev Dağ Şelalesi!';}
+    else if(mode==='flying'){const st=STAGE_INFO[Math.min(9,Math.floor(flightS))];zp.className='f-pill '+st.cls;zp.innerText=st.tag;}
+    else{zp.className='f-pill';zp.innerText=`🪂 Rota → ${dest.short}`;}
+  }
+
+  // ==================== 1. FOTOGERÇEKÇİ DOKULU 3D WEBGL SAHNE ÇİZİMİ ====================
+  if(gl&&skyProg&&meshProg){
+    const {fx,fy}=getFovXY();
+    const fogRate=0.0020+dInfo.ngtF*0.0011;
+    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    gl.disable(gl.CULL_FACE);
+
+    // A) Gökyüzü Kubbesi
+    gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
+    gl.useProgram(skyProg);
+    gl.bindBuffer(gl.ARRAY_BUFFER,skyBuf);
+    const aSky=gl.getAttribLocation(skyProg,'aPos');
+    gl.enableVertexAttribArray(aSky);gl.vertexAttribPointer(aSky,2,gl.FLOAT,false,0,0);
+    gl.uniform1f(uSky.uTime,now*0.001);gl.uniform1f(uSky.uDayPhase,dayPhase);
+    gl.uniform1f(uSky.uFx,fx);gl.uniform1f(uSky.uFy,fy);gl.uniform1f(uSky.uCyShift,cyShift);
+    gl.uniform3f(uSky.uCamF,fr.F.x,fr.F.y,fr.F.z);gl.uniform3f(uSky.uCamR,fr.R.x,fr.R.y,fr.R.z);gl.uniform3f(uSky.uCamU,fr.U.x,fr.U.y,fr.U.z);
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+
+    // B) Triplanar Granit Kaya & Çayır Dokulu 3D Arazi, Kemerler, Köprüler, Mağaralar & Varış Noktası
+    gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);
+    gl.useProgram(meshProg);
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texRock);gl.uniform1i(uMesh.uTexRock,0);
+    gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,texGrass);gl.uniform1i(uMesh.uTexGrass,1);
+    gl.uniform3f(uMesh.uCamPos,cam.x,cam.y,cam.z);
+    gl.uniform3f(uMesh.uCamF,fr.F.x,fr.F.y,fr.F.z);gl.uniform3f(uMesh.uCamR,fr.R.x,fr.R.y,fr.R.z);gl.uniform3f(uMesh.uCamU,fr.U.x,fr.U.y,fr.U.z);
+    gl.uniform1f(uMesh.uFx,fx);gl.uniform1f(uMesh.uFy,fy);gl.uniform1f(uMesh.uCyShift,cyShift);
+    gl.uniform3f(uMesh.uKeyDir,dInfo.keyDir.x,dInfo.keyDir.y,dInfo.keyDir.z);
+    gl.uniform3f(uMesh.uKeyCol,dInfo.keyCol[0],dInfo.keyCol[1],dInfo.keyCol[2]);
+    gl.uniform3f(uMesh.uAmbCol,dInfo.ambCol[0],dInfo.ambCol[1],dInfo.ambCol[2]);
+    gl.uniform3f(uMesh.uFogCol,dInfo.fogCol[0],dInfo.fogCol[1],dInfo.fogCol[2]);
+    gl.uniform1f(uMesh.uTime,now*0.001);gl.uniform1f(uMesh.uFogRate,fogRate);
+    gl.uniform1f(uMesh.uLampPow,dInfo.ngtF*0.45);gl.uniform1f(uMesh.uDayF,dInfo.dayF);gl.uniform1f(uMesh.uWarmF,dInfo.warmF);
+
+    drawMeshVAO(MESH_TERRAIN);
+    drawMeshVAO(MESH_STRUCT);
+    if(cam.z>780)drawMeshVAO(MESH_DEST);
+    for(const rk of fallingRocks)drawMeshVAO(MESH_BOULDER,rk.x,rk.y,rk.z,rk.sc,rk.rot);
+
+    // C) 760 Adet Gerçekçi İğne Yapraklı 3D Çam Ağacı (Alpha-Cutout, tam derinlik testi!)
+    gl.useProgram(treeProg);
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texPine);gl.uniform1i(uTree.uTex,0);
+    gl.uniform3f(uTree.uCamPos,cam.x,cam.y,cam.z);
+    gl.uniform3f(uTree.uCamF,fr.F.x,fr.F.y,fr.F.z);gl.uniform3f(uTree.uCamR,fr.R.x,fr.R.y,fr.R.z);gl.uniform3f(uTree.uCamU,fr.U.x,fr.U.y,fr.U.z);
+    gl.uniform1f(uTree.uFx,fx);gl.uniform1f(uTree.uFy,fy);gl.uniform1f(uTree.uCyShift,cyShift);
+    gl.uniform3f(uTree.uKeyCol,dInfo.keyCol[0],dInfo.keyCol[1],dInfo.keyCol[2]);
+    gl.uniform3f(uTree.uAmbCol,dInfo.ambCol[0],dInfo.ambCol[1],dInfo.ambCol[2]);
+    gl.uniform3f(uTree.uFogCol,dInfo.fogCol[0],dInfo.fogCol[1],dInfo.fogCol[2]);
+    gl.uniform1f(uTree.uFogRate,fogRate);
+    drawUVVAO(treeProg,MESH_TREES);
+
+    // D) Köpüklü Animasyonlu 3D Şelaleler
+    gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
+    gl.useProgram(waterProg);
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texWater);gl.uniform1i(uWater.uTex,0);
+    gl.uniform3f(uWater.uCamPos,cam.x,cam.y,cam.z);
+    gl.uniform3f(uWater.uCamF,fr.F.x,fr.F.y,fr.F.z);gl.uniform3f(uWater.uCamR,fr.R.x,fr.R.y,fr.R.z);gl.uniform3f(uWater.uCamU,fr.U.x,fr.U.y,fr.U.z);
+    gl.uniform1f(uWater.uFx,fx);gl.uniform1f(uWater.uFy,fy);gl.uniform1f(uWater.uCyShift,cyShift);
+    gl.uniform1f(uWater.uTime,now*0.001);gl.uniform1f(uWater.uFogRate,fogRate);
+    gl.uniform3f(uWater.uFogCol,dInfo.fogCol[0],dInfo.fogCol[1],dInfo.fogCol[2]);
+    gl.uniform3f(uWater.uKeyCol,dInfo.keyCol[0],dInfo.keyCol[1],dInfo.keyCol[2]);
+    drawUVVAO(waterProg,MESH_WATER);
+
+    // E) Pamuksu 3D Bulut & Vadi Sisi Billboardları
+    gl.useProgram(cloudProg);
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texCloud);gl.uniform1i(uCloud.uTex,0);
+    gl.uniform3f(uCloud.uCamPos,cam.x,cam.y,cam.z);
+    gl.uniform3f(uCloud.uCamF,fr.F.x,fr.F.y,fr.F.z);gl.uniform3f(uCloud.uCamR,fr.R.x,fr.R.y,fr.R.z);gl.uniform3f(uCloud.uCamU,fr.U.x,fr.U.y,fr.U.z);
+    gl.uniform1f(uCloud.uFx,fx);gl.uniform1f(uCloud.uFy,fy);gl.uniform1f(uCloud.uCyShift,cyShift);
+    gl.uniform3f(uCloud.uKeyCol,dInfo.keyCol[0],dInfo.keyCol[1],dInfo.keyCol[2]);
+    gl.uniform3f(uCloud.uAmbCol,dInfo.ambCol[0],dInfo.ambCol[1],dInfo.ambCol[2]);
+    gl.uniform3f(uCloud.uFogCol,dInfo.fogCol[0],dInfo.fogCol[1],dInfo.fogCol[2]);
+    gl.uniform1f(uCloud.uFogRate,fogRate);
+    const aC=gl.getAttribLocation(cloudProg,'aCenter'),aK=gl.getAttribLocation(cloudProg,'aCorner'),aSz=gl.getAttribLocation(cloudProg,'aSize');
+    gl.bindBuffer(gl.ARRAY_BUFFER,MESH_CLOUDS.cBuf);gl.enableVertexAttribArray(aC);gl.vertexAttribPointer(aC,3,gl.FLOAT,false,0,0);
+    gl.bindBuffer(gl.ARRAY_BUFFER,MESH_CLOUDS.kBuf);gl.enableVertexAttribArray(aK);gl.vertexAttribPointer(aK,2,gl.FLOAT,false,0,0);
+    gl.bindBuffer(gl.ARRAY_BUFFER,MESH_CLOUDS.sBuf);gl.enableVertexAttribArray(aSz);gl.vertexAttribPointer(aSz,2,gl.FLOAT,false,0,0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,MESH_CLOUDS.iBuf);
+    gl.drawElements(gl.TRIANGLES,MESH_CLOUDS.count,gl.UNSIGNED_SHORT,0);
+
+    gl.depthMask(true);gl.disable(gl.BLEND);
+  }
+
+  // ==================== 2. ÖN PLAN EFEKTLERİ, HEDEF TABELASI & WINGSUIT ====================
+  fxCtx.clearRect(0,0,W,H);
+  const vCy=H*viewCyRatio;
+  const needLamp=inCave||dInfo.ngtF>0.5;
+
+  if(cam.z>860&&!inCave){
+    const pSign=projTo2D({x:DEST_PT.x,y:DEST_PAD_Y+16,z:DEST_Z+10},cam,fr.R,fr.U,fr.F,cyShift);
+    if(pSign&&pSign.z<160){
+      const d=DESTINATIONS[curCat],al=clamp((160-pSign.z)/40,0,0.96);
+      fxCtx.save();fxCtx.globalAlpha=al;
+      const lbl=`🏁 ${d.name}`;
+      fxCtx.font=`900 ${clamp(Math.round(920/pSign.z),13,22)}px "Segoe UI",sans-serif`;
+      const tw=fxCtx.measureText(lbl).width+24;
+      fxCtx.fillStyle='rgba(15,23,42,0.84)';fxCtx.strokeStyle='#fde047';fxCtx.lineWidth=2.2;
+      fxCtx.beginPath();fxCtx.roundRect(pSign.x-tw/2,pSign.y-18,tw,34,12);fxCtx.fill();fxCtx.stroke();
+      fxCtx.fillStyle='#fff';fxCtx.textAlign='center';fxCtx.textBaseline='middle';fxCtx.fillText(lbl,pSign.x,pSign.y-1);
+      fxCtx.restore();
+    }
+  }
+
+  if(mode==='flying'&&chuteOpen<0.7){
+    fxCtx.strokeStyle=inCave?'rgba(196,181,253,0.24)':(fr.acro.active?'rgba(254,240,138,0.48)':'rgba(255,255,255,0.40)');
+    fxCtx.lineWidth=fr.acro.active?2.1:1.6;
+    for(const wl of WIND_LINES){
+      wl.z-=dt*(0.9+curSpeed*4.2+(fr.acro.active?0.8:0));
+      if(wl.z<0.12){wl.z=1.45;wl.x=(Math.random()-0.5)*2.1;wl.y=(Math.random()-0.5)*2.1;}
+      fxCtx.beginPath();
+      fxCtx.moveTo(W*0.5+(wl.x/wl.z)*W*0.48,vCy+(wl.y/wl.z)*H*0.48);
+      fxCtx.lineTo(W*0.5+(wl.x/(wl.z+0.13))*W*0.48,vCy+(wl.y/(wl.z+0.13))*H*0.48);
+      fxCtx.stroke();
+    }
+  }
+
+  if(inLeaf){
+    for(const bg of boughs){
+      if(mode==='flying')bg.z-=dt*(1.0+curSpeed*2.4);
+      if(bg.z<0.15){bg.z=1.35;bg.y=(Math.random()-0.5)*0.85;}
+      drawRealisticBough(fxCtx,W*0.5+bg.side*(W*0.42/bg.z),vCy+(bg.y*H*0.45)/bg.z,bg.side,(0.65/bg.z)*Math.min(W,H)/750,bg.rot,Math.min(0.92,1.15-bg.z*0.6));
+    }
+    if(mode==='flying'&&Math.random()<0.55){
+      leafPuffs.push({x:W*(0.1+Math.random()*0.8),y:H*(0.12+Math.random()*0.55),vx:(Math.random()-0.5)*17,vy:(Math.random()-0.5)*10-2,r:6+Math.random()*8,rot:Math.random()*6,col:Math.random()>0.5?'#22c55e':'#15803d',life:1});
+    }
+  }
+  leafPuffs=leafPuffs.filter(lf=>lf.life>0);
+  for(const lf of leafPuffs){
+    lf.x+=lf.vx;lf.y+=lf.vy;lf.rot+=0.14;lf.life-=dt*1.05;
+    fxCtx.save();fxCtx.translate(lf.x,lf.y);fxCtx.rotate(lf.rot);
+    fxCtx.fillStyle=lf.col;fxCtx.globalAlpha=Math.max(0,lf.life);
+    fxCtx.beginPath();fxCtx.ellipse(0,0,lf.r,lf.r*0.48,0,0,Math.PI*2);fxCtx.fill();
+    fxCtx.restore();
+  }
+
+  if(inCloud){
+    const cg=fxCtx.createRadialGradient(W*0.5,vCy,20,W*0.5,vCy,Math.max(W,H)*0.68);
+    cg.addColorStop(0,'rgba(255,255,255,0.12)');cg.addColorStop(1,'rgba(241,248,255,0.46)');
+    fxCtx.fillStyle=cg;fxCtx.fillRect(0,0,W,H);
+  }
+
+  if(camMode==='third'){
+    const flyerY=(mode==='quiz'||mode==='answered')?H*0.42:(mode==='landed'?H*0.72:H*0.64);
+    drawRealisticWingsuit(fxCtx,W*0.5,flyerY,fr.bank,relCharRoll,mode==='flying'||mode==='menu',needLamp,chuteOpen,mode==='landed'||mode==='finish',dt,now);
+  }else{
+    drawFirstPersonHelmet(fxCtx,fr.bank,mode==='flying'||mode==='menu',needLamp,chuteOpen,now);
+  }
+
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+/* ==================== YARIŞMA AKIŞI ==================== */
+function startGame(cat){
+  initAudio();playSound('tick');
+  curCat=cat;questions=shuffle(ALL_CATS[cat]);
+  if(gl){MESH_TERRAIN=buildTerrainMesh(cat);MESH_DEST=buildDestinationMesh(cat);}
+  qIdx=0;score=0;firstTryCount=0;flightS=0;chuteDeployed=false;
+  wasInCave=false;wasInLeaf=false;wasInCloud=false;wasInAcro=false;
+  fallingRocks=[];wingTrailL=[];wingTrailR=[];rockAlertTimer=0;nextRockTimer=5.0;
+  $('menu-overlay').style.display='none';
+  $('finish-overlay').classList.remove('open');
+  $('btn-home').style.display='inline-flex';
+  $('hud-q-chip').style.display='inline-flex';
+  $('bottom-progress').classList.add('show');
+  $('bp-dest').innerText=`🏁 ${DESTINATIONS[cat].short}:`;
+  updateHudUI();
+  showQuestion();
+}
+function restartSame(){startGame(curCat);}
+
+function goMenu(){
+  initAudio();playSound('tick');
+  mode='menu';flightS=1.88;menuClock=0;chuteDeployed=false;wingTrailL=[];wingTrailR=[];
+  $('quiz-layer').classList.remove('open');
+  $('finish-overlay').classList.remove('open');
+  $('skip-btn').classList.remove('show');
+  $('menu-overlay').style.display='flex';
+  $('btn-home').style.display='none';
+  $('hud-q-chip').style.display='none';
+  $('bottom-progress').classList.remove('show');
+  $('flight-banner').style.opacity='0';
+}
+
+function updateHudUI(){
+  $('hud-score').innerText=score;
+  $('hud-q').innerText=`${Math.min(10,qIdx+1)}/10`;
+  $('bp-fill').style.width=`${(qIdx/10)*100}%`;
+  $('bp-txt').innerText=`${qIdx} / 10`;
+}
+
+function showQuestion(){
+  mode='quiz';wrongOnThisQ=false;
+  const q=questions[qIdx];
+  updateHudUI();
+  $('quiz-card').classList.remove('answered-state');
+  $('q-cat-lbl').innerText=CAT_NAMES[curCat];
+  $('q-num-lbl').innerText=`Soru ${qIdx+1} / 10`;
+  $('rect-preview').innerHTML=buildRectSVG(q.diag);
+  $('q-text').innerText=q.q;
+  $('ok-banner').classList.remove('show');
+  const shuffledOpts=shuffle(q.opts);
+  const letters=['A','B','C','D'];
+  $('opts-grid').innerHTML=shuffledOpts.map((o,i)=>`
+    <button class="opt-btn" onclick="pickOption(${o.ok},this)">
+      <span class="opt-letter">${letters[i]}</span>
+      <span>${o.t}</span>
+    </button>
+  `).join('');
+  $('quiz-layer').classList.add('open');
+}
+
+function pickOption(isOk,btn){
+  initAudio();
+  if(mode!=='quiz')return;
+  if(isOk){
+    mode='answered';
+    btn.classList.add('correct');
+    Array.from($('opts-grid').children).forEach(b=>b.disabled=true);
+    if(!wrongOnThisQ){firstTryCount++;score+=100;}else score+=60;
+    const q=questions[qIdx];
+    const dest=DESTINATIONS[curCat];
+    const isLast=qIdx===9;
+    const stage=STAGE_INFO[Math.min(9,qIdx)];
+    $('ok-banner-main').innerText=`✅ Harika! Doğru Cevap: ${q.ansText}`;
+    $('ok-banner-sub').innerText=isLast?`🏁 Final! 360° Zafer Burgusu + ${dest.emo} ${dest.name}’na iniş!`:`🪂 Sıradaki Uçuş: ${stage.tag}`;
+    playSound('fanfare');launchConfetti('big');
+    const stageToRun=qIdx;
+    qIdx++;updateHudUI();
+    setTimeout(()=>{
+      $('quiz-card').classList.add('answered-state');
+      $('ok-banner').classList.add('show');
+    },200);
+    setTimeout(()=>{
+      $('quiz-layer').classList.remove('open');
+      $('skip-btn').classList.add('show');
+      playSound('jump');
+      mode='flying';flyFromS=flightS;flyToS=(qIdx>=10)?10.32:qIdx;flyProg=0;flyDur=STAGE_INFO[Math.min(9,stageToRun)].dur;
+    },1650);
+  }else{
+    wrongOnThisQ=true;
+    playSound('wrong');
+    btn.classList.add('wrong');
+    setTimeout(()=>btn.classList.remove('wrong'),380);
+    showToast('✖ Tekrar deneyiniz!');
+  }
+}
+
+function finishGame(){
+  mode='finish';
+  const dest=DESTINATIONS[curCat];
+  playSound('victory');launchConfetti('big');
+  $('f-emo').innerText=`🏆🪂${dest.emo}`;
+  $('f-dest-pill').innerText=`🏁 ${dest.emo} ${dest.name}`;
+  $('f-dest-desc').innerText=dest.desc;
+  $('f-score').innerText=score+' ⭐';
+  $('f-first').innerText=`${firstTryCount}/10`;
+  $('f-cat').innerText='10 / 10';
+  $('finish-overlay').classList.add('open');
+}
+
+/* ==================== TOAST & KONFETİ ==================== */
+let toastTimer=null;
+function showToast(msg){
+  const el=$('toast');el.innerText=msg;el.className='show';
+  if(toastTimer)clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),1800);
+}
+const cCanvas=$('confetti-canvas'),cCtx=cCanvas.getContext('2d');let confetti=[],animId=null;
+function launchConfetti(sz){
+  cCanvas.width=innerWidth;cCanvas.height=innerHeight;
+  const cols=['#ef233c','#00a8e8','#00b86b','#f5b700','#7c3aed','#9333ea'],n=sz==='big'?130:28;
+  for(let i=0;i<n;i++)confetti.push({x:cCanvas.width*(.2+Math.random()*.6),y:cCanvas.height*.42,vx:(Math.random()-.5)*22,vy:-(Math.random()*15+5),r:Math.random()*5.5+3,color:cols[i%cols.length],life:1});
+  if(!animId)animateConfetti();
+}
+function animateConfetti(){
+  cCtx.clearRect(0,0,cCanvas.width,cCanvas.height);confetti=confetti.filter(p=>p.life>0);
+  confetti.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.45;p.life-=.017;cCtx.globalAlpha=Math.max(0,p.life);cCtx.fillStyle=p.color;cCtx.fillRect(p.x,p.y,p.r*1.5,p.r);});
+  cCtx.globalAlpha=1;
+  if(confetti.length)animId=requestAnimationFrame(animateConfetti);else{cCtx.clearRect(0,0,cCanvas.width,cCanvas.height);animId=null;}
+}
+</script>
+</body>
+</html>
